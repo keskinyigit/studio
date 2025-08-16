@@ -5,14 +5,17 @@
 
 @layer base {
   :root {
-    --background: 223 64% 18%; /* #10214B */
-    --foreground: 33 29% 93%; /* #EBE7E1 */
+    --background: 48 33% 96%; /* #FAF9F6 - Light Off-White */
+    --foreground: 223 64% 18%; /* #10214B - Dark Blue */
 
-    --card: 223 64% 22%; /* A slightly lighter blue */
-    --card-foreground: 33 29% 93%;
+    --sidebar: 223 64% 18%; /* #10214B */
+    --sidebar-foreground: 33 29% 93%; /* #EBE7E1 */
 
-    --popover: 223 64% 18%;
-    --popover-foreground: 33 29% 93%;
+    --card: 48 33% 98%; /* Slightly whiter than background */
+    --card-foreground: 223 64% 18%;
+
+    --popover: 48 33% 96%;
+    --popover-foreground: 223 64% 18%;
 
     --primary: 42 47% 68%; /* #D7BD88 */
     --primary-foreground: 223 64% 10%; /* Darker Blue for text on primary */
@@ -20,8 +23,8 @@
     --secondary: 22 21% 80%; /* #D0C3BA */
     --secondary-foreground: 223 64% 18%;
 
-    --muted: 223 64% 22%;
-    --muted-foreground: 33 29% 80%; /* Lighter Grey */
+    --muted: 22 21% 90%; /* Lighter version of secondary */
+    --muted-foreground: 223 64% 30%;
     
     --accent: 42 47% 72%; /* Lighter gold for hover */
     --accent-foreground: 223 64% 10%;
@@ -29,8 +32,8 @@
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 33 29% 93%;
 
-    --border: 223 64% 25%;
-    --input: 223 64% 25%;
+    --border: 22 21% 85%; /* #D9D1CC */
+    --input: 22 21% 88%;
     --ring: 42 47% 68%; /* Gold for rings */
 
     --radius: 0.75rem; /* 12px */
@@ -39,6 +42,9 @@
   .dark {
     --background: 223 64% 18%; /* #10214B */
     --foreground: 33 29% 93%; /* #EBE7E1 */
+    
+    --sidebar: 223 64% 18%;
+    --sidebar-foreground: 33 29% 93%;
 
     --card: 223 64% 22%; /* A slightly lighter blue */
     --card-foreground: 33 29% 93%;
@@ -80,15 +86,5 @@
   }
   ::selection {
     @apply bg-primary/20;
-  }
-}
-
-@layer components {
-  /* Remove neumorphism and apply flat style */
-  .neumorphism-flat {
-     @apply bg-card rounded-xl border transition-all duration-300 ease-in-out;
-  }
-  .neumorphism-inset {
-    @apply bg-input rounded-lg border focus:border-ring focus:ring-1 focus:ring-ring transition-colors duration-300 ease-in-out;
   }
 }

@@ -39,7 +39,7 @@ function SidebarButton({
                       "w-full h-14 justify-center text-base rounded-lg px-6 relative group",
                       isActive
                         ? "bg-accent/20 text-accent-foreground"
-                        : "text-muted-foreground hover:bg-accent/10 hover:text-foreground"
+                        : "text-sidebar-foreground/70 hover:bg-accent/10 hover:text-sidebar-foreground"
                     )}
                 >
                     <div className="flex items-center">
@@ -58,7 +58,7 @@ function SidebarButton({
 
 export function Sidebar({ activeView, onSelectView, isAutoTagging, onAutoTaggingChange }: SidebarProps) {
   return (
-    <div className="fixed top-0 left-0 h-full w-20 bg-background/80 border-r border-border backdrop-blur-lg flex flex-col items-center p-3 gap-4 z-50">
+    <div className="fixed top-0 left-0 h-full w-20 bg-sidebar border-r border-border backdrop-blur-lg flex flex-col items-center p-3 gap-4 z-50">
       <a className="mb-4" href="/">
         <Logo className="h-12 w-12"/>
       </a>

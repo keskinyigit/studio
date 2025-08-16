@@ -14,6 +14,7 @@ import { Sidebar } from '@/components/sidebar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Folder } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { ThemeProvider } from 'next-themes';
 
 const initialPrompts: Prompt[] = [
   {
@@ -220,10 +221,7 @@ export default function Home() {
       return intermediatePrompts;
     }
 
-    if (activeView !== 'Search') {
-      setActiveView('Search');
-    }
-
+    // No need for a separate search view, filter directly on the current view
     return intermediatePrompts.filter(prompt => 
       prompt.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       prompt.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -262,7 +260,7 @@ export default function Home() {
   };
 
   const getHeading = () => {
-    if (activeView === 'Search') {
+    if (searchQuery && activeView !== 'Projects') {
       return `Search results for "${searchQuery}"`;
     }
     if (activeView === 'All Prompts') {
@@ -275,77 +273,79 @@ export default function Home() {
   }
 
   return (
-    <DndContext
-      onDragEnd={handleDragEnd}
-      collisionDetection={closestCenter}
-    >
-      <div className="flex min-h-screen bg-background text-foreground">
-        <Sidebar 
-          activeView={activeView}
-          onSelectView={handleSelectView}
-          isAutoTagging={isAutoTagging}
-          onAutoTaggingChange={setIsAutoTagging}
-        />
-        <div className="flex-1 flex flex-col pl-20">
-          <Header onNewPrompt={handleNewPrompt} onSearchChange={setSearchQuery} />
-          
-          <main className="flex-1 p-6 md:p-8">
-             <h1 className="text-2xl md:text-3xl font-bold font-sans mb-8 text-foreground/90">{getHeading()}</h1>
-             
-              {activeView === 'Projects' ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
-                  {projects.filter(p => p !== 'All').map(project => (
-                     <Card
-                      key={project}
-                      onClick={() => setActiveView(project)}
-                      className="cursor-pointer transition-all duration-300 group flex flex-col h-full bg-card/50 border-border shadow-lg hover:shadow-primary/20"
-                    >
-                      <CardHeader>
-                          <CardTitle className="flex items-center gap-3 text-lg font-bold leading-tight font-sans">
-                            <Folder className="w-6 h-6 text-foreground/80"/> 
-                            {project}
-                          </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <p className="text-sm text-muted-foreground">
-                          {prompts.filter(p => p.project === project).length} prompts
-                        </p>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              ) : (
-                <SortableContext items={filteredPrompts} strategy={rectSortingStrategy}>
+    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+      <DndContext
+        onDragEnd={handleDragEnd}
+        collisionDetection={closestCenter}
+      >
+        <div className="flex min-h-screen bg-background text-foreground">
+          <Sidebar 
+            activeView={activeView}
+            onSelectView={handleSelectView}
+            isAutoTagging={isAutoTagging}
+            onAutoTaggingChange={setIsAutoTagging}
+          />
+          <div className="flex-1 flex flex-col pl-20">
+            <Header onNewPrompt={handleNewPrompt} onSearchChange={setSearchQuery} />
+            
+            <main className="flex-1 p-6 md:p-8">
+               <h1 className="text-2xl md:text-3xl font-bold font-sans mb-8 text-foreground/90">{getHeading()}</h1>
+               
+                {activeView === 'Projects' ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
-                    {filteredPrompts.map((prompt) => (
-                      <PromptCard 
-                        key={prompt.id} 
-                        prompt={prompt}
-                        projects={projects}
-                        onEdit={() => handleEditPrompt(prompt)} 
-                        onMove={handleMovePrompt}
-                        onCopy={() => handleCopyPrompt(prompt.content)}
-                        onToggleFavorite={() => handleToggleFavorite(prompt.id)}
-                      />
+                    {projects.filter(p => p !== 'All').map(project => (
+                       <Card
+                        key={project}
+                        onClick={() => setActiveView(project)}
+                        className="cursor-pointer transition-all duration-300 group flex flex-col h-full bg-card/80 border-border shadow-lg hover:shadow-primary/20"
+                      >
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-3 text-lg font-bold leading-tight font-sans">
+                              <Folder className="w-6 h-6 text-foreground/80"/> 
+                              {project}
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <p className="text-sm text-muted-foreground">
+                            {prompts.filter(p => p.project === project).length} prompts
+                          </p>
+                        </CardContent>
+                      </Card>
                     ))}
                   </div>
-                </SortableContext>
-              )}
-          </main>
+                ) : (
+                  <SortableContext items={filteredPrompts} strategy={rectSortingStrategy}>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+                      {filteredPrompts.map((prompt) => (
+                        <PromptCard 
+                          key={prompt.id} 
+                          prompt={prompt}
+                          projects={projects}
+                          onEdit={() => handleEditPrompt(prompt)} 
+                          onMove={handleMovePrompt}
+                          onCopy={() => handleCopyPrompt(prompt.content)}
+                          onToggleFavorite={() => handleToggleFavorite(prompt.id)}
+                        />
+                      ))}
+                    </div>
+                  </SortableContext>
+                )}
+            </main>
+          </div>
+
+          {isDialogOpen && (
+            <PromptDialog
+              isOpen={isDialogOpen}
+              setIsOpen={setIsDialogOpen}
+              prompt={editingPrompt}
+              onSave={handleSavePrompt}
+              onDelete={handleDeletePrompt}
+            />
+          )}
+
+          {showClipboardIndicator && <ClipboardIndicator />}
         </div>
-
-        {isDialogOpen && (
-          <PromptDialog
-            isOpen={isDialogOpen}
-            setIsOpen={setIsDialogOpen}
-            prompt={editingPrompt}
-            onSave={handleSavePrompt}
-            onDelete={handleDeletePrompt}
-          />
-        )}
-
-        {showClipboardIndicator && <ClipboardIndicator />}
-      </div>
-    </DndContext>
+      </DndContext>
+    </ThemeProvider>
   );
 }

@@ -1,9 +1,10 @@
 
 "use client";
 
-import { Plus } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from './theme-toggle';
+import { Input } from '@/components/ui/input';
 
 type HeaderProps = {
     onNewPrompt: () => void;
@@ -13,11 +14,19 @@ type HeaderProps = {
 export function Header({ onNewPrompt, onSearchChange }: HeaderProps) {
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-lg">
-        <div className="container flex h-20 items-center justify-end">
+        <div className="container flex h-20 items-center justify-between">
+             <div className="relative w-full max-w-md">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Input 
+                    placeholder="Search prompts, tags, or projects..."
+                    className="pl-10 neumorphism-inset"
+                    onChange={(e) => onSearchChange(e.target.value)}
+                />
+            </div>
             <div className="flex items-center justify-end space-x-2">
                 <nav className="flex items-center gap-2">
                     <ThemeToggle />
-                    <Button onClick={onNewPrompt} variant="outline" className="rounded-full h-10 w-10 p-0">
+                    <Button onClick={onNewPrompt} className="rounded-full h-10 w-10 p-0 shadow-md">
                         <Plus className="h-5 w-5" />
                     </Button>
                 </nav>

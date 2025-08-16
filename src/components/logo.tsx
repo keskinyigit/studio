@@ -4,8 +4,8 @@ import React from 'react';
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <div className={cn("h-10 w-10 flex items-center justify-center bg-white rounded-lg", className)}>
-      <div className="h-6 w-6 rounded-md bg-black" />
+     <div className={cn("flex items-center justify-center text-sidebar-foreground", className)}>
+        <h1 className="text-2xl font-bold tracking-tighter">RECALL</h1>
     </div>
   );
 }

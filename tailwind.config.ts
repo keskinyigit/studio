@@ -30,6 +30,7 @@ const config = {
         foreground: "hsl(var(--foreground))",
         sidebar: {
           DEFAULT: "hsl(var(--sidebar))",
+          foreground: "hsl(var(--sidebar-foreground))"
         },
         primary: {
           DEFAULT: "hsl(var(--primary))",
