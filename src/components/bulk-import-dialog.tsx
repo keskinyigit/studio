@@ -27,7 +27,7 @@ export function BulkImportDialog({ isOpen, setIsOpen, onSave }: BulkImportDialog
   const [parsedPrompts, setParsedPrompts] = useState<string[]>([]);
 
   const handleParse = () => {
-    // Split by two or more newlines
+    // Split by two or more newlines (i.e., one or more blank lines)
     const prompts = text.split(/\n\s*\n/).filter(p => p.trim() !== '');
     setParsedPrompts(prompts);
   };
