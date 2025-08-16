@@ -12,7 +12,8 @@ import { DndContext, closestCenter, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, arrayMove, rectSortingStrategy } from '@dnd-kit/sortable';
 import { Sidebar } from '@/components/sidebar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Folder } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Folder, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { ThemeProvider } from 'next-themes';
 
@@ -83,7 +84,42 @@ const initialPrompts: Prompt[] = [
     version: '1.0',
     isFavorite: false,
   },
+   {
+    id: '7',
+    title: 'Brainstorm Podcast Episode Topics',
+    content: 'Generate 15 topic ideas for a podcast about technology and futurism. The topics should be engaging, current, and appeal to a broad audience interested in tech.',
+    snippet: 'Generate 15 topic ideas for a podcast about technology and futurism...',
+    tags: ['podcast', 'ideas', 'technology'],
+    category: 'Content Creation',
+    project: 'Future Forward Podcast',
+    version: '1.0',
+    isFavorite: false,
+  },
+  {
+    id: '8',
+    title: 'Create a Workout Plan',
+    content: 'Design a 4-week workout plan for intermediate fitness levels, focusing on full-body strength and cardiovascular health. The plan should include 3-4 workout days per week with specific exercises, sets, and reps.',
+    snippet: 'Design a 4-week workout plan for intermediate fitness levels...',
+    tags: ['fitness', 'health', 'workout'],
+    category: 'Lifestyle',
+    project: 'Personal',
+    version: '1.0',
+    isFavorite: false,
+  },
+    {
+    id: '9',
+    title: 'Plan a Vacation Itinerary',
+    content: 'Create a 7-day itinerary for a trip to Tokyo, Japan. Include a mix of popular tourist attractions, cultural experiences, and local dining recommendations. Budget is moderate.',
+    snippet: 'Create a 7-day itinerary for a trip to Tokyo, Japan...',
+    tags: ['travel', 'planning', 'japan'],
+    category: 'Lifestyle',
+    project: 'Vacation 2024',
+    version: '1.0',
+    isFavorite: false,
+  },
 ];
+
+const PROMPTS_PER_PAGE = 8;
 
 export default function Home() {
   const [prompts, setPrompts] = useState<Prompt[]>([]);
@@ -93,6 +129,7 @@ export default function Home() {
   const [showClipboardIndicator, setShowClipboardIndicator] = useState(false);
   const [activeView, setActiveView] = useState<string>('All Prompts');
   const [isAutoTagging, setIsAutoTagging] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -107,6 +144,11 @@ export default function Home() {
   useEffect(() => {
     localStorage.setItem('prompts', JSON.stringify(prompts));
   }, [prompts]);
+  
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeView, searchQuery]);
+
 
   useEffect(() => {
     const handlePaste = async (event: ClipboardEvent) => {
@@ -220,8 +262,7 @@ export default function Home() {
     if (!searchQuery) {
       return intermediatePrompts;
     }
-
-    // No need for a separate search view, filter directly on the current view
+    
     return intermediatePrompts.filter(prompt => 
       prompt.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       prompt.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -229,6 +270,13 @@ export default function Home() {
       prompt.category.toLowerCase().includes(searchQuery.toLowerCase())
     );
   }, [prompts, searchQuery, activeView, projects]);
+  
+  const paginatedPrompts = useMemo(() => {
+    const startIndex = (currentPage - 1) * PROMPTS_PER_PAGE;
+    return filteredPrompts.slice(startIndex, startIndex + PROMPTS_PER_PAGE);
+  }, [filteredPrompts, currentPage]);
+
+  const totalPages = Math.ceil(filteredPrompts.length / PROMPTS_PER_PAGE);
 
   function handleDragEnd(event: DragEndEvent) {
     const {active, over} = event;
@@ -271,6 +319,13 @@ export default function Home() {
     }
     return activeView;
   }
+  
+  const handlePageChange = (newPage: number) => {
+    if (newPage > 0 && newPage <= totalPages) {
+      setCurrentPage(newPage);
+    }
+  };
+
 
   return (
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
@@ -288,47 +343,65 @@ export default function Home() {
           <div className="flex-1 flex flex-col pl-20">
             <Header onNewPrompt={handleNewPrompt} onSearchChange={setSearchQuery} />
             
-            <main className="flex-1 p-6 md:p-8">
-               <h1 className="text-2xl md:text-3xl font-bold font-sans mb-8 text-foreground/90">{getHeading()}</h1>
+            <main className="flex-1 p-6 md:p-8 flex flex-col">
+               <div className="flex justify-between items-center mb-8">
+                  <h1 className="text-2xl md:text-3xl font-bold font-sans text-foreground/90">{getHeading()}</h1>
+               </div>
                
-                {activeView === 'Projects' ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
-                    {projects.filter(p => p !== 'All').map(project => (
-                       <Card
-                        key={project}
-                        onClick={() => setActiveView(project)}
-                        className="cursor-pointer transition-all duration-300 group flex flex-col h-full bg-card/60 border border-white/10 shadow-lg hover:shadow-primary/20 backdrop-blur-xl hover:-translate-y-2"
-                      >
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-3 text-lg font-bold leading-tight font-sans">
-                              <Folder className="w-6 h-6 text-foreground/80"/> 
-                              {project}
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          <p className="text-sm text-muted-foreground">
-                            {prompts.filter(p => p.project === project).length} prompts
-                          </p>
-                        </CardContent>
-                      </Card>
-                    ))}
-                  </div>
-                ) : (
-                  <SortableContext items={filteredPrompts} strategy={rectSortingStrategy}>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
-                      {filteredPrompts.map((prompt) => (
-                        <PromptCard 
-                          key={prompt.id} 
-                          prompt={prompt}
-                          projects={projects}
-                          onEdit={() => handleEditPrompt(prompt)} 
-                          onMove={handleMovePrompt}
-                          onCopy={() => handleCopyPrompt(prompt.content)}
-                          onToggleFavorite={() => handleToggleFavorite(prompt.id)}
-                        />
+                <div className="flex-1">
+                  {activeView === 'Projects' ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4 gap-6">
+                      {projects.filter(p => p !== 'All').map(project => (
+                         <Card
+                          key={project}
+                          onClick={() => setActiveView(project)}
+                          className="cursor-pointer transition-all duration-300 group flex flex-col h-full bg-card/60 border border-white/10 shadow-lg hover:shadow-primary/20 backdrop-blur-xl hover:-translate-y-2"
+                        >
+                          <CardHeader>
+                              <CardTitle className="flex items-center gap-3 text-lg font-bold leading-tight font-sans">
+                                <Folder className="w-6 h-6 text-foreground/80"/> 
+                                {project}
+                              </CardTitle>
+                          </CardHeader>
+                          <CardContent>
+                            <p className="text-sm text-muted-foreground">
+                              {prompts.filter(p => p.project === project).length} prompts
+                            </p>
+                          </CardContent>
+                        </Card>
                       ))}
                     </div>
-                  </SortableContext>
+                  ) : (
+                    <SortableContext items={paginatedPrompts} strategy={rectSortingStrategy}>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                        {paginatedPrompts.map((prompt) => (
+                          <PromptCard 
+                            key={prompt.id} 
+                            prompt={prompt}
+                            projects={projects}
+                            onEdit={() => handleEditPrompt(prompt)} 
+                            onMove={handleMovePrompt}
+                            onCopy={() => handleCopyPrompt(prompt.content)}
+                            onToggleFavorite={() => handleToggleFavorite(prompt.id)}
+                          />
+                        ))}
+                      </div>
+                    </SortableContext>
+                  )}
+                </div>
+
+                {totalPages > 1 && activeView !== 'Projects' && (
+                  <div className="flex justify-center items-center mt-8 gap-2">
+                      <Button variant="outline" size="icon" onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1}>
+                          <ChevronLeft className="h-4 w-4" />
+                      </Button>
+                      <span className="text-sm text-muted-foreground">
+                          Page {currentPage} of {totalPages}
+                      </span>
+                      <Button variant="outline" size="icon" onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages}>
+                          <ChevronRight className="h-4 w-4" />
+                      </Button>
+                  </div>
                 )}
             </main>
           </div>
