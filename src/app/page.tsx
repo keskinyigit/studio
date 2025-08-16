@@ -46,7 +46,7 @@ type SortOption = 'createdAt' | 'updatedAt' | 'category';
 
 
 export default function Home() {
-  const [prompts, setPrompts] = useState<Prompt[]>(initialPrompts);
+  const [prompts, setPrompts] = useState<Prompt[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingPrompt, setEditingPrompt] = useState<Prompt | null>(null);
@@ -55,12 +55,12 @@ export default function Home() {
   const [isAutoTagging, setIsAutoTagging] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [sortOption, setSortOption] = useState<SortOption>('updatedAt');
+  const [isClient, setIsClient] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
-    // This effect now only runs once on mount to set initial prompts, and does not load from local storage.
-    // If you want to persist prompts across sessions, you can re-introduce localStorage here.
-    // For now, it will start fresh each time.
+    setIsClient(true);
+    setPrompts(initialPrompts);
   }, []);
 
   useEffect(() => {
@@ -291,9 +291,11 @@ export default function Home() {
     640: 1, // sm
   };
 
-
-  return (
-    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+  const renderContent = () => {
+    if (!isClient) {
+      return null; // Or a loading spinner
+    }
+    return (
       <DndContext
         onDragEnd={handleDragEnd}
         collisionDetection={closestCenter}
@@ -417,6 +419,13 @@ export default function Home() {
           {showClipboardIndicator && <ClipboardIndicator />}
         </div>
       </DndContext>
+    );
+  }
+
+  return (
+    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+      {renderContent()}
     </ThemeProvider>
   );
 }
+
