@@ -3,7 +3,7 @@
 
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
-import { Folder, Search, Star, Bot } from "lucide-react";
+import { Folder, Search, Star, Bot, LayoutGrid } from "lucide-react";
 import { Switch } from "./ui/switch";
 import { Label } from "./ui/label";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
@@ -60,10 +60,16 @@ export function Sidebar({ activeView, onSelectView, isAutoTagging, onAutoTagging
         Recall
       </a>
       <div className="w-full flex-1 space-y-2">
+         <SidebarButton
+            label="All Prompts"
+            icon={<LayoutGrid className="h-6 w-6" />}
+            isActive={activeView === 'All Prompts'}
+            onClick={() => onSelectView('All Prompts')}
+        />
         <SidebarButton
             label="Projects"
             icon={<Folder className="h-6 w-6" />}
-            isActive={activeView === 'Projects' || (!['Favorites', 'Search'].includes(activeView) && activeView !== 'Projects')}
+            isActive={activeView === 'Projects' || (!['Favorites', 'Search', 'All Prompts'].includes(activeView) && activeView !== 'Projects')}
             onClick={() => onSelectView('Projects')}
         />
         <SidebarButton

@@ -90,7 +90,7 @@ export default function Home() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingPrompt, setEditingPrompt] = useState<Prompt | null>(null);
   const [showClipboardIndicator, setShowClipboardIndicator] = useState(false);
-  const [activeView, setActiveView] = useState<string>('Projects'); // Can be 'All', 'Projects', 'Favorites', 'Search' or a project name
+  const [activeView, setActiveView] = useState<string>('All Prompts');
   const [isAutoTagging, setIsAutoTagging] = useState(true);
   const { toast } = useToast();
 
@@ -185,6 +185,7 @@ export default function Home() {
     }
     setPrompts(newPrompts);
     setIsDialogOpen(false);
+    setEditingPrompt(null);
   };
 
   const handleCopyPrompt = (content: string) => {
@@ -206,26 +207,27 @@ export default function Home() {
   }, [prompts]);
 
   const filteredPrompts = useMemo(() => {
-    let projectFiltered = prompts;
+    let intermediatePrompts = prompts;
 
-    if (activeView === 'Favorites') {
-       projectFiltered = prompts.filter(p => p.isFavorite);
-    } else {
-      const isProjectView = projects.includes(activeView);
-      if (activeView && isProjectView && activeView !== 'All') {
-        projectFiltered = prompts.filter(p => p.project === activeView);
-      }
+    if (activeView === 'All Prompts') {
+      intermediatePrompts = prompts;
+    } else if (activeView === 'Favorites') {
+      intermediatePrompts = prompts.filter(p => p.isFavorite);
+    } else if (activeView !== 'Projects' && activeView !== 'Search' && projects.includes(activeView)) {
+      intermediatePrompts = prompts.filter(p => p.project === activeView);
     }
-    
 
     if (!searchQuery) {
-      return projectFiltered;
+      return intermediatePrompts;
     }
 
-    setActiveView('Search');
+    if (activeView !== 'Search') {
+      setActiveView('Search');
+    }
 
-    return projectFiltered.filter(prompt => 
+    return intermediatePrompts.filter(prompt => 
       prompt.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      prompt.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
       prompt.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase())) ||
       prompt.category.toLowerCase().includes(searchQuery.toLowerCase())
     );
@@ -256,10 +258,22 @@ export default function Home() {
   };
 
   const handleSelectView = (view: string) => {
-      setSearchQuery(''); // Clear search when changing views
+      setSearchQuery('');
       setActiveView(view);
   };
 
+  const getHeading = () => {
+    if (activeView === 'Search') {
+      return `Search results for "${searchQuery}"`;
+    }
+    if (activeView === 'All Prompts') {
+      return 'All Prompts';
+    }
+    if (activeView === 'Projects') {
+        return 'Projects';
+    }
+    return activeView;
+  }
 
   return (
     <DndContext
@@ -277,7 +291,7 @@ export default function Home() {
           <Header onNewPrompt={handleNewPrompt} onSearchChange={setSearchQuery} />
           
           <main className="flex-1 p-6 md:p-8">
-             <h1 className="text-2xl md:text-3xl font-bold font-sans mb-6">{activeView === 'Search' ? `Search results for "${searchQuery}"` : activeView}</h1>
+             <h1 className="text-2xl md:text-3xl font-bold font-sans mb-6">{getHeading()}</h1>
              
               {activeView === 'Projects' ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
