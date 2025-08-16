@@ -7,6 +7,7 @@ import { Folder, Search, Star, Bot, LayoutGrid } from "lucide-react";
 import { Switch } from "./ui/switch";
 import { Label } from "./ui/label";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
+import { Logo } from "./logo";
 
 
 interface SidebarProps {
@@ -56,8 +57,8 @@ function SidebarButton({
 export function Sidebar({ activeView, onSelectView, isAutoTagging, onAutoTaggingChange }: SidebarProps) {
   return (
     <div className="fixed top-0 left-0 h-full w-24 bg-[hsl(var(--sidebar))] flex flex-col items-center py-6 z-50">
-      <a className="mb-8 font-mono text-2xl font-bold text-primary" href="/">
-        Recall
+      <a className="mb-8" href="/">
+        <Logo />
       </a>
       <div className="w-full flex-1 space-y-2">
          <SidebarButton
