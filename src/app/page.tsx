@@ -479,7 +479,7 @@ export default function Home() {
                       ))}
                     </div>
                   ) : (
-                    <SortableContext items={paginatedPrompts.map(p => p.id)} strategy={arrayMove}>
+                    <SortableContext items={paginatedPrompts.map(p => p.id)}>
                        <Masonry
                           breakpointCols={breakpointColumnsObj}
                           className="flex w-auto -ml-6"
@@ -534,3 +534,5 @@ export default function Home() {
     </ThemeProvider>
   );
 }
+
+    
