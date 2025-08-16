@@ -6,6 +6,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import type { Prompt } from '@/lib/types';
+import { analyzePrompt } from '@/ai/flows/analyze-prompt-flow';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -27,10 +28,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Wand2, Sparkles, Trash2, Loader2, Dices } from 'lucide-react';
+import { Wand2, Trash2, Loader2 } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
-import { Checkbox } from './ui/checkbox';
-import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 
 const promptSchema = z.object({
   title: z.string().min(3, { message: 'Title must be at least 3 characters.' }),
@@ -58,6 +57,8 @@ type PromptDialogProps = {
 
 export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: PromptDialogProps) {
   const { toast } = useToast();
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+
 
   const form = useForm<PromptFormValues>({
     resolver: zodResolver(promptSchema),
@@ -77,6 +78,11 @@ export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: Pr
   const usedWithValue = useWatch({
     control: form.control,
     name: "usedWith"
+  });
+
+  const contentValue = useWatch({
+    control: form.control,
+    name: 'content',
   });
 
   useEffect(() => {
@@ -102,12 +108,46 @@ export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: Pr
         version: '1.0',
         tags: '',
         isFavorite: false,
-        usedWith: '',
+        usedWith: 'Gemini',
         usedWithOther: '',
       });
     }
   }, [prompt, form]);
   
+  const handleAnalyze = async () => {
+    const content = form.getValues('content');
+    if (!content || content.length < 20) {
+      toast({
+        variant: "destructive",
+        title: "Content Too Short",
+        description: "Please enter at least 20 characters of content for the AI to analyze.",
+      });
+      return;
+    }
+    
+    setIsAnalyzing(true);
+    try {
+      const result = await analyzePrompt(content);
+      if (result) {
+        form.setValue('title', result.title, { shouldValidate: true });
+        form.setValue('tags', result.tags.join(', '), { shouldValidate: true });
+        toast({
+          title: "AI Analysis Complete!",
+          description: "The title and tags have been filled in.",
+        });
+      }
+    } catch (error) {
+      console.error("Error analyzing prompt:", error);
+      toast({
+        variant: "destructive",
+        title: "Analysis Failed",
+        description: "The AI could not analyze the prompt. Please try again.",
+      });
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
   const onSubmit = (data: PromptFormValues) => {
     const snippet = data.content.substring(0, 100) + (data.content.length > 100 ? '...' : '');
     const tagsArray = data.tags ? data.tags.split(',').map(tag => tag.trim()).filter(Boolean) : [];
@@ -160,7 +200,24 @@ export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: Pr
               name="content"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Prompt Content</FormLabel>
+                   <div className="flex justify-between items-center">
+                    <FormLabel>Prompt Content</FormLabel>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleAnalyze}
+                        disabled={isAnalyzing || !contentValue || contentValue.length < 20}
+                        className="text-xs"
+                    >
+                        {isAnalyzing ? (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        ) : (
+                            <Wand2 className="mr-2 h-4 w-4" />
+                        )}
+                        Auto-fill with AI
+                    </Button>
+                   </div>
                   <FormControl>
                     <Textarea placeholder="Enter the full prompt text here..." className="min-h-[120px]" {...field} />
                   </FormControl>
@@ -187,7 +244,7 @@ export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: Pr
              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField control={form.control} name="tags" render={({ field }) => (
                     <FormItem>
-                        <FormLabel>Tags</FormLabel>
+                        <FormLabel>Tags (comma-separated)</FormLabel>
                         <FormControl><Input placeholder="e.g., ai, blog, seo" {...field} /></FormControl>
                         <FormMessage />
                     </FormItem>
@@ -207,7 +264,7 @@ export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: Pr
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Used With</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={field.onChange} value={field.value} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select a service" />
