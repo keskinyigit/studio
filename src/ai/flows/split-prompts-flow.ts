@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview An AI flow for splitting a block of text into distinct prompts.
@@ -6,8 +7,8 @@
  * - SplitPromptsInput - The input type for the splitPrompts function.
  * - SplitPromptsOutput - The return type for the splitPrompts function.
  */
-
-import {ai} from '@/ai/genkit';
+import '@/ai/genkit'; // Ensure Genkit is initialized
+import {ai} from 'genkit';
 import {z} from 'zod';
 
 const SplitPromptsInputSchema = z.string().describe("A block of text containing one or more prompts that need to be separated.");
