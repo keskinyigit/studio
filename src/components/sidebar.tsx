@@ -3,7 +3,7 @@
 
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
-import { Folder, Star, Bot, LayoutGrid } from "lucide-react";
+import { Folder, Star, Sparkles, LayoutGrid } from "lucide-react";
 import { Switch } from "./ui/switch";
 import { Label } from "./ui/label";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
@@ -87,7 +87,7 @@ export function Sidebar({ activeView, onSelectView, isAutoTagging, onAutoTagging
          <TooltipProvider>
            <Tooltip>
              <TooltipTrigger>
-                <Bot className="h-5 w-5 text-muted-foreground" />
+                <Sparkles className="h-5 w-5 text-muted-foreground" />
              </TooltipTrigger>
              <TooltipContent side="right" className="bg-popover border-border text-popover-foreground backdrop-blur-lg">
                 <p>Toggle AI auto-tagging on paste</p>
