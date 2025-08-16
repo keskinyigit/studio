@@ -6,7 +6,6 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import type { Prompt } from '@/lib/types';
-import { analyzePrompt } from '@/ai/flows/analyze-prompt-flow';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -28,7 +27,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Wand2, Trash2, Loader2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 const promptSchema = z.object({
@@ -57,7 +56,6 @@ type PromptDialogProps = {
 
 export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: PromptDialogProps) {
   const { toast } = useToast();
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
   
   const form = useForm<PromptFormValues>({
     resolver: zodResolver(promptSchema),
@@ -77,11 +75,6 @@ export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: Pr
   const usedWithValue = useWatch({
     control: form.control,
     name: "usedWith"
-  });
-
-  const contentValue = useWatch({
-    control: form.control,
-    name: "content"
   });
 
   useEffect(() => {
@@ -135,30 +128,6 @@ export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: Pr
     };
     onSave(savedPrompt);
   };
-  
-  const handleAiAnalyze = async () => {
-    setIsAnalyzing(true);
-    try {
-      const result = await analyzePrompt({ content: contentValue });
-      if (result) {
-        form.setValue('title', result.title, { shouldValidate: true });
-        form.setValue('tags', result.tags.join(', '), { shouldValidate: true });
-        toast({
-            title: "AI Analysis Complete",
-            description: "The title and tags have been filled in for you.",
-        });
-      }
-    } catch (error) {
-      console.error("AI Analysis failed", error);
-      toast({
-          variant: "destructive",
-          title: "AI Analysis Failed",
-          description: "Could not analyze the prompt. Please check your API key and try again.",
-      });
-    } finally {
-      setIsAnalyzing(false);
-    }
-  };
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
@@ -191,21 +160,6 @@ export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: Pr
                 <FormItem>
                    <div className="flex justify-between items-center">
                     <FormLabel>Prompt Content</FormLabel>
-                    <Button 
-                        type="button" 
-                        variant="ghost" 
-                        size="sm"
-                        onClick={handleAiAnalyze}
-                        disabled={!contentValue || contentValue.length < 20 || isAnalyzing}
-                        className="text-xs"
-                    >
-                        {isAnalyzing ? (
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        ) : (
-                            <Wand2 className="mr-2 h-4 w-4" />
-                        )}
-                        Auto-fill with AI
-                    </Button>
                    </div>
                   <FormControl>
                     <Textarea placeholder="Enter the full prompt text here..." className="min-h-[120px]" {...field} />
