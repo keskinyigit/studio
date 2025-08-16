@@ -1,17 +1,19 @@
 
 "use client";
 
-import { Plus, Search } from 'lucide-react';
+import { Plus, Search, ClipboardPaste } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from './theme-toggle';
 import { Input } from '@/components/ui/input';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 type HeaderProps = {
     onNewPrompt: () => void;
     onSearchChange: (query: string) => void;
+    onBulkImport: () => void;
 }
 
-export function Header({ onNewPrompt, onSearchChange }: HeaderProps) {
+export function Header({ onNewPrompt, onSearchChange, onBulkImport }: HeaderProps) {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-background/80 backdrop-blur-lg">
         <div className="container flex h-20 items-center justify-between">
@@ -25,10 +27,25 @@ export function Header({ onNewPrompt, onSearchChange }: HeaderProps) {
             </div>
             <div className="flex items-center justify-end space-x-2">
                 <nav className="flex items-center gap-2">
-                    <ThemeToggle />
-                    <Button onClick={onNewPrompt} className="rounded-full h-10 w-10 p-0 shadow-md">
-                        <Plus className="h-5 w-5" />
-                    </Button>
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                           <Button onClick={onBulkImport} variant="ghost" className="rounded-full h-10 w-10 p-0">
+                              <ClipboardPaste className="h-5 w-5" />
+                           </Button>
+                        </TooltipTrigger>
+                        <TooltipContent><p>Bulk Import</p></TooltipContent>
+                      </Tooltip>
+                      <ThemeToggle />
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button onClick={onNewPrompt} className="rounded-full h-10 w-10 p-0 shadow-md">
+                              <Plus className="h-5 w-5" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent><p>New Prompt</p></TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
                 </nav>
             </div>
       </div>

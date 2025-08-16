@@ -6,6 +6,7 @@ import type { Prompt } from '@/lib/types';
 import { Header } from '@/components/header';
 import { PromptCard } from '@/components/prompt-card';
 import { PromptDialog } from '@/components/prompt-dialog';
+import { BulkImportDialog } from '@/components/bulk-import-dialog';
 import { ClipboardIndicator } from '@/components/clipboard-indicator';
 import { DndContext, closestCenter, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, arrayMove } from '@dnd-kit/sortable';
@@ -45,9 +46,10 @@ type SortOption = 'createdAt' | 'updatedAt' | 'category';
 
 
 export default function Home() {
-  const [prompts, setPrompts] = useState<Prompt[]>(initialPrompts);
+  const [prompts, setPrompts] = useState<Prompt[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isBulkImportDialogOpen, setIsBulkImportDialogOpen] = useState(false);
   const [editingPrompt, setEditingPrompt] = useState<Prompt | null>(null);
   const [showClipboardIndicator, setShowClipboardIndicator] = useState(false);
   const [activeView, setActiveView] = useState<string>('All Prompts');
@@ -59,7 +61,28 @@ export default function Home() {
 
   useEffect(() => {
     setIsClient(true);
+    const storedPrompts = localStorage.getItem('prompts');
+    if (storedPrompts) {
+      try {
+        const parsedPrompts = JSON.parse(storedPrompts).map((p: any) => ({
+          ...p,
+          createdAt: new Date(p.createdAt),
+          updatedAt: new Date(p.updatedAt)
+        }));
+        setPrompts(parsedPrompts);
+      } catch (error) {
+        setPrompts(initialPrompts);
+      }
+    } else {
+      setPrompts(initialPrompts);
+    }
   }, []);
+  
+  useEffect(() => {
+    if (isClient) {
+      localStorage.setItem('prompts', JSON.stringify(prompts));
+    }
+  }, [prompts, isClient]);
 
   
   useEffect(() => {
@@ -108,6 +131,31 @@ export default function Home() {
     setPrompts(newPrompts);
     setIsDialogOpen(false);
     setEditingPrompt(null);
+  };
+
+  const handleBulkSave = (newPromptsContent: string[]) => {
+    const now = new Date();
+    const newPrompts: Prompt[] = newPromptsContent.map((content, index) => ({
+      id: `prompt_${Date.now()}_${index}`,
+      title: content.substring(0, 30) + '...',
+      content: content,
+      snippet: content.substring(0, 100) + '...',
+      tags: [],
+      category: 'Uncategorized',
+      project: 'General',
+      version: '1.0',
+      isFavorite: false,
+      createdAt: now,
+      updatedAt: now,
+      usedWith: 'Gemini',
+    }));
+
+    setPrompts(prev => [...newPrompts, ...prev]);
+    setIsBulkImportDialogOpen(false);
+    toast({
+      title: "Bulk Import Successful!",
+      description: `Successfully created ${newPrompts.length} new prompts.`,
+    });
   };
 
   const handleCopyPrompt = (content: string) => {
@@ -257,7 +305,7 @@ export default function Home() {
           onAutoTaggingChange={setIsAutoTagging}
         />
         <div className="flex-1 flex flex-col pl-20">
-          <Header onNewPrompt={handleNewPrompt} onSearchChange={setSearchQuery} />
+          <Header onNewPrompt={handleNewPrompt} onSearchChange={setSearchQuery} onBulkImport={() => setIsBulkImportDialogOpen(true)} />
           
           <main className="flex-1 p-6 md:p-8 flex flex-col">
              <div className="flex justify-between items-center mb-6">
@@ -370,6 +418,15 @@ export default function Home() {
             onDelete={handleDeletePrompt}
           />
         )}
+        
+        {isBulkImportDialogOpen && (
+          <BulkImportDialog
+            isOpen={isBulkImportDialogOpen}
+            setIsOpen={setIsBulkImportDialogOpen}
+            onSave={handleBulkSave}
+          />
+        )}
+
 
         {showClipboardIndicator && <ClipboardIndicator />}
       </div>
