@@ -73,7 +73,7 @@ export function PromptCard({ prompt, projects, onEdit, onMove }: PromptCardProps
                   Move
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="neumorphism-flat">
+              <DropdownMenuContent>
                 {projects.filter(p => p !== 'All' && p !== prompt.project).map(project => (
                   <DropdownMenuItem key={project} onClick={() => onMove(prompt.id, project)}>
                     <span>{project}</span>

@@ -220,7 +220,7 @@ export default function Home() {
           activeProject={activeProject || 'All'}
           onSelectProject={setActiveProject}
         />
-        <div className="flex-1 flex flex-col">
+        <div className="flex-1 flex flex-col pl-24">
           <Header onNewPrompt={handleNewPrompt} onSearchChange={setSearchQuery} />
           
           <main className="flex-1 p-6 md:p-8">

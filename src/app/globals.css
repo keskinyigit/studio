@@ -5,7 +5,7 @@
 
 @layer base {
   :root {
-    --background: 220 20% 96%;
+    --background: 240 20% 98%;
     --foreground: 220 10% 25%;
     --card: 220 20% 96%;
     --card-foreground: 220 10% 25%;
@@ -25,10 +25,11 @@
     --input: 220 20% 90%;
     --ring: 260 82% 65%;
     --radius: 1.5rem;
+    --sidebar: 250 30% 20%;
   }
 
   .dark {
-    --background: 220 15% 15%;
+    --background: 220 15% 10%;
     --foreground: 220 15% 80%;
     --card: 220 15% 15%;
     --card-foreground: 220 15% 80%;
@@ -47,6 +48,7 @@
     --border: 220 15% 25%;
     --input: 220 15% 25%;
     --ring: 260 82% 65%;
+    --sidebar: 220 15% 15%;
   }
 }
 
@@ -61,16 +63,16 @@
 
 @layer components {
     .neumorphism-flat {
-        @apply bg-background rounded-2xl shadow-[6px_6px_12px_#c5c5c5,-6px_-6px_12px_#ffffff];
+        @apply bg-card rounded-2xl shadow-[6px_6px_12px_#c5c5c5,-6px_-6px_12px_#ffffff];
     }
     .dark .neumorphism-flat {
          @apply shadow-[6px_6px_12px_#1a1a1a,-6px_-6px_12px_#2e2e2e];
     }
     .neumorphism-inset {
-      @apply bg-background rounded-2xl shadow-[inset_6px_6px_12px_#c5c5c5,inset_-6px_-6px_12px_#ffffff];
+      @apply bg-card rounded-2xl shadow-[inset_6px_6px_12px_#c5c5c5,inset_-6px_-6px_12px_#ffffff];
     }
     .dark .neumorphism-inset {
-      @apply shadow-[inset_6px_6px_12px_#1a1a1a,inset_-6px_-6px_12px_#2e2e2e];
+      @apply bg-card shadow-[inset_6px_6px_12px_#1a1a1a,inset_-6px_-6px_12px_#2e2e2e];
     }
      .neumorphism-pressed {
       @apply shadow-[inset_4px_4px_8px_#c5c5c5,inset_-4px_-4px_8px_#ffffff] bg-transparent;
