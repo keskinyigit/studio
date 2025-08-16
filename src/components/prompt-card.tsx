@@ -45,12 +45,12 @@ export function PromptCard({ prompt, projects, onEdit, onMove }: PromptCardProps
     <div ref={setNodeRef} style={style} {...attributes}>
       <Card
         onClick={onEdit}
-        className={cn("cursor-pointer bg-card transition-all duration-300 hover:shadow-lg hover:-translate-y-1 group border-none shadow-sm flex flex-col h-full")}
+        className={cn("cursor-pointer transition-all duration-300 group flex flex-col h-full neumorphism-flat border-none")}
       >
         <CardHeader className="flex-grow">
           <div {...listeners} className="cursor-grab">
             <CardTitle className="text-lg font-bold leading-tight font-sans">{prompt.title}</CardTitle>
-            <CardDescription className="flex items-center pt-1 font-mono">
+            <CardDescription className="flex items-center pt-1 font-mono text-sm">
               <Folder className="w-4 h-4 mr-2 text-muted-foreground"/> 
               {prompt.project}
             </CardDescription>
@@ -62,18 +62,18 @@ export function PromptCard({ prompt, projects, onEdit, onMove }: PromptCardProps
         <CardFooter className="flex flex-col items-start gap-3 pt-4">
           <div className="flex flex-wrap gap-2">
               {prompt.tags.map((tag) => (
-                <Badge key={tag} variant="secondary" className="font-mono font-normal">{tag}</Badge>
+                <Badge key={tag} variant="secondary" className="font-mono font-normal rounded-lg">{tag}</Badge>
               ))}
           </div>
           <div className="w-full flex justify-end" onClick={handleMoveClick}>
              <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm">
+                <Button variant="ghost" size="sm" className="rounded-lg">
                   <Move className="h-4 w-4 mr-2" />
                   Move
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent>
+              <DropdownMenuContent className="neumorphism-flat">
                 {projects.filter(p => p !== 'All' && p !== prompt.project).map(project => (
                   <DropdownMenuItem key={project} onClick={() => onMove(prompt.id, project)}>
                     <span>{project}</span>

@@ -17,22 +17,21 @@ export function Header({ onNewPrompt, onSearchChange }: HeaderProps) {
         <div className="container flex h-20 items-center">
              <div className="mr-auto flex items-center gap-4">
                  <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                     <Input
                     type="search"
                     placeholder="Search prompts..."
-                    className="h-12 w-full bg-input pl-10 md:w-[250px] lg:w-[320px] border-none rounded-full shadow-sm"
+                    className="h-14 w-full neumorphism-inset pl-12 md:w-[250px] lg:w-[320px] border-none rounded-full"
                     onChange={(e) => onSearchChange(e.target.value)}
                     />
                 </div>
             </div>
         
-            <div className="flex items-center justify-end space-x-2">
-                <nav className="flex items-center gap-2">
+            <div className="flex items-center justify-end space-x-4">
+                <nav className="flex items-center gap-4">
                     <ThemeToggle />
-                    <Button onClick={onNewPrompt} className="rounded-full h-12 shadow-sm glass-effect">
-                        <PlusCircle className="h-5 w-5 mr-2" />
-                        New Prompt
+                    <Button onClick={onNewPrompt} className="rounded-full h-14 w-14 p-0 neumorphism-flat">
+                        <PlusCircle className="h-7 w-7" />
                     </Button>
                 </nav>
             </div>

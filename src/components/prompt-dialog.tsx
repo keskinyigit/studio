@@ -169,7 +169,7 @@ export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: Pr
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContent className="sm:max-w-[625px]">
+      <DialogContent className="sm:max-w-[625px] neumorphism-flat border-none">
         <DialogHeader>
           <DialogTitle>{prompt ? 'Edit Prompt' : 'Create New Prompt'}</DialogTitle>
           <DialogDescription>
@@ -185,7 +185,7 @@ export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: Pr
                 <FormItem>
                   <FormLabel>Title</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., Generate marketing copy" {...field} />
+                    <Input placeholder="e.g., Generate marketing copy" {...field} className="neumorphism-inset" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -198,18 +198,18 @@ export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: Pr
                 <FormItem>
                   <FormLabel>Prompt Content</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="Enter the full prompt text here..." className="min-h-[120px]" {...field} />
+                    <Textarea placeholder="Enter the full prompt text here..." className="min-h-[120px] neumorphism-inset" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
              <div className="flex gap-2">
-                <Button type="button" variant="outline" size="sm" onClick={handleImprovePrompt} disabled={isImproving}>
+                <Button type="button" variant="outline" size="sm" onClick={handleImprovePrompt} disabled={isImproving} className="rounded-lg">
                   {isImproving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
                   Improve with AI
                 </Button>
-                <Button type="button" variant="outline" size="sm" onClick={handleAiTagging} disabled={isTagging}>
+                <Button type="button" variant="outline" size="sm" onClick={handleAiTagging} disabled={isTagging} className="rounded-lg">
                   {isTagging ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
                   Suggest Tags/Category
                 </Button>
@@ -218,14 +218,14 @@ export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: Pr
                 <FormField control={form.control} name="project" render={({ field }) => (
                     <FormItem>
                         <FormLabel>Project</FormLabel>
-                        <FormControl><Input placeholder="e.g., Q3 Marketing" {...field} /></FormControl>
+                        <FormControl><Input placeholder="e.g., Q3 Marketing" {...field} className="neumorphism-inset" /></FormControl>
                         <FormMessage />
                     </FormItem>
                 )}/>
                 <FormField control={form.control} name="category" render={({ field }) => (
                     <FormItem>
                         <FormLabel>Category</FormLabel>
-                        <FormControl><Input placeholder="e.g., Content Creation" {...field} /></FormControl>
+                        <FormControl><Input placeholder="e.g., Content Creation" {...field} className="neumorphism-inset" /></FormControl>
                         <FormMessage />
                     </FormItem>
                 )}/>
@@ -234,27 +234,27 @@ export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: Pr
                 <FormField control={form.control} name="tags" render={({ field }) => (
                     <FormItem>
                         <FormLabel>Tags</FormLabel>
-                        <FormControl><Input placeholder="e.g., ai, blog, seo" {...field} /></FormControl>
+                        <FormControl><Input placeholder="e.g., ai, blog, seo" {...field} className="neumorphism-inset" /></FormControl>
                         <FormMessage />
                     </FormItem>
                 )}/>
                 <FormField control={form.control} name="version" render={({ field }) => (
                     <FormItem>
                         <FormLabel>Version</FormLabel>
-                        <FormControl><Input placeholder="e.g., 1.0" {...field} /></FormControl>
+                        <FormControl><Input placeholder="e.g., 1.0" {...field} className="neumorphism-inset" /></FormControl>
                         <FormMessage />
                     </FormItem>
                 )}/>
             </div>
             <DialogFooter className="pt-4">
                 {prompt && (
-                    <Button type="button" variant="destructive" onClick={() => onDelete(prompt.id)} className="mr-auto">
+                    <Button type="button" variant="destructive" onClick={() => onDelete(prompt.id)} className="mr-auto rounded-lg">
                         <Trash2 className="mr-2 h-4 w-4" />
                         Delete
                     </Button>
                 )}
-                <Button type="button" variant="ghost" onClick={() => setIsOpen(false)}>Cancel</Button>
-                <Button type="submit">Save Prompt</Button>
+                <Button type="button" variant="ghost" onClick={() => setIsOpen(false)} className="rounded-lg">Cancel</Button>
+                <Button type="submit" className="rounded-lg">Save Prompt</Button>
             </DialogFooter>
           </form>
         </Form>
