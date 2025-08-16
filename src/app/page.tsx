@@ -95,7 +95,6 @@ export default function Home() {
   const { toast } = useToast();
 
   useEffect(() => {
-    // In a real app, you'd fetch this from local storage or an API
     const storedPrompts = localStorage.getItem('prompts');
     if (storedPrompts) {
       setPrompts(JSON.parse(storedPrompts));
@@ -267,7 +266,7 @@ export default function Home() {
       return `Search results for "${searchQuery}"`;
     }
     if (activeView === 'All Prompts') {
-      return 'All Prompts';
+      return 'Prompt Library';
     }
     if (activeView === 'Projects') {
         return 'Projects';
@@ -287,11 +286,11 @@ export default function Home() {
           isAutoTagging={isAutoTagging}
           onAutoTaggingChange={setIsAutoTagging}
         />
-        <div className="flex-1 flex flex-col pl-24">
+        <div className="flex-1 flex flex-col pl-20">
           <Header onNewPrompt={handleNewPrompt} onSearchChange={setSearchQuery} />
           
           <main className="flex-1 p-6 md:p-8">
-             <h1 className="text-2xl md:text-3xl font-bold font-sans mb-6">{getHeading()}</h1>
+             <h1 className="text-2xl md:text-3xl font-bold font-sans mb-8">{getHeading()}</h1>
              
               {activeView === 'Projects' ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
@@ -299,7 +298,7 @@ export default function Home() {
                      <Card
                       key={project}
                       onClick={() => setActiveView(project)}
-                      className="cursor-pointer transition-all duration-300 group flex flex-col h-full neumorphism-flat border-none"
+                      className="cursor-pointer transition-all duration-300 group flex flex-col h-full"
                     >
                       <CardHeader>
                           <CardTitle className="flex items-center gap-3 text-lg font-bold leading-tight font-sans">

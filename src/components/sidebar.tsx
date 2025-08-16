@@ -36,10 +36,10 @@ function SidebarButton({
                     variant="ghost"
                     onClick={onClick}
                     className={cn(
-                      "w-full h-16 justify-center text-base rounded-none px-6 relative group",
+                      "w-full h-14 justify-center text-base rounded-lg px-6 relative group",
                       isActive
-                        ? "bg-background text-foreground"
-                        : "text-white/80 hover:bg-white/10 hover:text-white"
+                        ? "bg-accent text-accent-foreground"
+                        : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                     )}
                 >
                     <div className="flex items-center">
@@ -58,11 +58,11 @@ function SidebarButton({
 
 export function Sidebar({ activeView, onSelectView, isAutoTagging, onAutoTaggingChange }: SidebarProps) {
   return (
-    <div className="fixed top-0 left-0 h-full w-24 bg-[hsl(var(--sidebar))] flex flex-col items-center py-6 z-50">
-      <a className="mb-8 px-4" href="/">
-        <Logo />
+    <div className="fixed top-0 left-0 h-full w-20 bg-sidebar flex flex-col items-center p-3 gap-4 z-50">
+      <a className="mb-4" href="/">
+        <Logo className="h-12 w-12"/>
       </a>
-      <div className="w-full flex-1 space-y-2">
+      <div className="w-full flex-1 flex flex-col items-center gap-2">
          <SidebarButton
             label="All Prompts"
             icon={<LayoutGrid className="h-6 w-6" />}
@@ -89,11 +89,11 @@ export function Sidebar({ activeView, onSelectView, isAutoTagging, onAutoTagging
         />
       </div>
 
-       <div className="w-full flex flex-col items-center p-4 gap-4">
+       <div className="w-full flex flex-col items-center p-2 gap-3">
          <TooltipProvider>
            <Tooltip>
              <TooltipTrigger>
-                <Bot className="h-6 w-6 text-white/80" />
+                <Bot className="h-5 w-5 text-muted-foreground" />
              </TooltipTrigger>
              <TooltipContent side="right">
                 <p>Toggle AI auto-tagging on paste</p>

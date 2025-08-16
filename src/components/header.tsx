@@ -1,7 +1,7 @@
 
 "use client";
 
-import { PlusCircle } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from './theme-toggle';
 
@@ -12,13 +12,13 @@ type HeaderProps = {
 
 export function Header({ onNewPrompt, onSearchChange }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-40 w-full bg-transparent">
+    <header className="sticky top-0 z-40 w-full bg-background/80 backdrop-blur-sm">
         <div className="container flex h-20 items-center justify-end">
-            <div className="flex items-center justify-end space-x-4">
-                <nav className="flex items-center gap-4">
+            <div className="flex items-center justify-end space-x-2">
+                <nav className="flex items-center gap-2">
                     <ThemeToggle />
-                    <Button onClick={onNewPrompt} className="rounded-full h-14 w-14 p-0 neumorphism-flat">
-                        <PlusCircle className="h-7 w-7" />
+                    <Button onClick={onNewPrompt} className="rounded-lg h-10 w-10 p-0">
+                        <Plus className="h-5 w-5" />
                     </Button>
                 </nav>
             </div>
