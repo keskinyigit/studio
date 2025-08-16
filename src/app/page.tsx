@@ -28,8 +28,8 @@ const initialPrompts: Prompt[] = [
   {
     id: '1',
     title: 'Generate Sci-Fi Story Ideas',
-    content: 'Create a list of 10 unique sci-fi story concepts. Each concept should include a protagonist, a setting, and a central conflict. Focus on themes of artificial intelligence, space exploration, and post-apocalyptic societies. The tone should be thought-provoking and slightly dystopian.',
-    snippet: 'Create a list of 10 unique sci-fi story concepts. Each concept should include a protagonist, a setting...',
+    content: 'Create a list of 10 unique sci-fi story concepts. Each concept should include a protagonist, a setting, and a central conflict. Focus on themes of artificial intelligence, space exploration, and post-apocalyptic societies.',
+    snippet: 'Create a list of 10 unique sci-fi story concepts...',
     tags: ['creative writing', 'sci-fi', 'ideas'],
     category: 'Writing',
     project: 'My First Project',
@@ -69,7 +69,12 @@ export default function Home() {
           createdAt: new Date(p.createdAt),
           updatedAt: new Date(p.updatedAt)
         }));
-        setPrompts(parsedPrompts);
+        // If the stored prompts are empty, use the initial prompts
+        if(parsedPrompts.length === 0){
+          setPrompts(initialPrompts)
+        } else {
+          setPrompts(parsedPrompts);
+        }
       } catch (error) {
         setPrompts(initialPrompts);
       }
