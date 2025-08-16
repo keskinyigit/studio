@@ -75,7 +75,7 @@ export default function Home() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingPrompt, setEditingPrompt] = useState<Prompt | null>(null);
   const [showClipboardIndicator, setShowClipboardIndicator] = useState(false);
-  const [activeProject, setActiveProject] = useState<string | null>(null);
+  const [activeProject, setActiveProject] = useState<string | null>('All');
 
   useEffect(() => {
     setPrompts(initialPrompts);
@@ -162,6 +162,10 @@ export default function Home() {
     let projectFiltered = prompts;
     if (activeProject && activeProject !== 'All') {
       projectFiltered = prompts.filter(p => p.project === activeProject);
+    }
+
+    if (!searchQuery) {
+      return projectFiltered;
     }
 
     return projectFiltered.filter(prompt => 
