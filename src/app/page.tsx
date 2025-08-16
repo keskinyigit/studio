@@ -46,7 +46,7 @@ type SortOption = 'createdAt' | 'updatedAt' | 'category';
 
 
 export default function Home() {
-  const [prompts, setPrompts] = useState<Prompt[]>([]);
+  const [prompts, setPrompts] = useState<Prompt[]>(initialPrompts);
   const [searchQuery, setSearchQuery] = useState('');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingPrompt, setEditingPrompt] = useState<Prompt | null>(null);
@@ -58,22 +58,14 @@ export default function Home() {
   const { toast } = useToast();
 
   useEffect(() => {
-    const storedPrompts = localStorage.getItem('prompts');
-    if (storedPrompts) {
-      // Dates are stored as strings, so we need to convert them back
-      const parsedPrompts = JSON.parse(storedPrompts).map((p: Prompt) => ({
-        ...p,
-        createdAt: new Date(p.createdAt),
-        updatedAt: new Date(p.updatedAt),
-      }));
-      setPrompts(parsedPrompts);
-    } else {
-      setPrompts(initialPrompts);
-    }
+    // This effect now only runs once on mount to set initial prompts, and does not load from local storage.
+    // If you want to persist prompts across sessions, you can re-introduce localStorage here.
+    // For now, it will start fresh each time.
   }, []);
 
   useEffect(() => {
-    localStorage.setItem('prompts', JSON.stringify(prompts));
+    // If you decide to re-enable local storage persistence, you would do it here.
+    // For example: localStorage.setItem('prompts', JSON.stringify(prompts));
   }, [prompts]);
   
   useEffect(() => {
@@ -428,5 +420,3 @@ export default function Home() {
     </ThemeProvider>
   );
 }
-
-    
