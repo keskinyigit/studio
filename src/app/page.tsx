@@ -11,6 +11,8 @@ import { ClipboardIndicator } from '@/components/clipboard-indicator';
 import { DndContext, closestCenter, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, arrayMove, rectSortingStrategy } from '@dnd-kit/sortable';
 import { Sidebar } from '@/components/sidebar';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Folder } from 'lucide-react';
 
 const initialPrompts: Prompt[] = [
   {
@@ -81,7 +83,7 @@ export default function Home() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingPrompt, setEditingPrompt] = useState<Prompt | null>(null);
   const [showClipboardIndicator, setShowClipboardIndicator] = useState(false);
-  const [activeProject, setActiveProject] = useState<string | null>('All');
+  const [activeView, setActiveView] = useState<string>('All'); // Can be 'All', 'Projects', 'Favorites', 'Search' or a project name
 
   useEffect(() => {
     setPrompts(initialPrompts);
@@ -163,14 +165,16 @@ export default function Home() {
   };
 
   const projects = useMemo(() => {
-    const projectSet = new Set(prompts.map(p => p.project));
+    const projectSet = new Set(prompts.map(p => p.project).filter(p => p !== 'All'));
     return ['All', ...Array.from(projectSet)];
   }, [prompts]);
 
   const filteredPrompts = useMemo(() => {
     let projectFiltered = prompts;
-    if (activeProject && activeProject !== 'All') {
-      projectFiltered = prompts.filter(p => p.project === activeProject);
+
+    const isProjectView = projects.includes(activeView);
+    if (activeView && isProjectView && activeView !== 'All') {
+      projectFiltered = prompts.filter(p => p.project === activeView);
     }
 
     if (!searchQuery) {
@@ -182,14 +186,13 @@ export default function Home() {
       prompt.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase())) ||
       prompt.category.toLowerCase().includes(searchQuery.toLowerCase())
     );
-  }, [prompts, searchQuery, activeProject]);
+  }, [prompts, searchQuery, activeView, projects]);
 
   function handleDragEnd(event: DragEndEvent) {
     const {active, over} = event;
 
     if (!over) return;
     
-    // Handle reordering within the list
     if (active.id !== over.id) {
       setPrompts((items) => {
         const oldIndex = items.findIndex((item) => item.id === active.id);
@@ -209,6 +212,15 @@ export default function Home() {
     }));
   };
 
+  const handleSelectView = (view: string) => {
+    if (view === 'Projects') {
+        setActiveView('Projects');
+    } else {
+        setActiveView(view);
+    }
+  };
+
+
   return (
     <DndContext
       onDragEnd={handleDragEnd}
@@ -216,28 +228,52 @@ export default function Home() {
     >
       <div className="flex min-h-screen bg-background text-foreground">
         <Sidebar 
-          projects={projects}
-          activeProject={activeProject || 'All'}
-          onSelectProject={setActiveProject}
+          activeView={activeView}
+          onSelectView={handleSelectView}
         />
         <div className="flex-1 flex flex-col pl-24">
           <Header onNewPrompt={handleNewPrompt} onSearchChange={setSearchQuery} />
           
           <main className="flex-1 p-6 md:p-8">
-             <h1 className="text-2xl md:text-3xl font-bold mb-6 font-sans">Prompt Library</h1>
-              <SortableContext items={filteredPrompts} strategy={rectSortingStrategy}>
+             <h1 className="text-2xl md:text-3xl font-bold font-sans mb-4">Prompt Library</h1>
+             
+              {activeView === 'Projects' ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
-                  {filteredPrompts.map((prompt) => (
-                    <PromptCard 
-                      key={prompt.id} 
-                      prompt={prompt}
-                      projects={projects}
-                      onEdit={() => handleEditPrompt(prompt)} 
-                      onMove={handleMovePrompt}
-                    />
+                  {projects.filter(p => p !== 'All').map(project => (
+                     <Card
+                      key={project}
+                      onClick={() => setActiveView(project)}
+                      className="cursor-pointer transition-all duration-300 group flex flex-col h-full neumorphism-flat border-none"
+                    >
+                      <CardHeader>
+                          <CardTitle className="flex items-center gap-3 text-lg font-bold leading-tight font-sans">
+                            <Folder className="w-6 h-6 text-primary"/> 
+                            {project}
+                          </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-sm text-muted-foreground">
+                          {prompts.filter(p => p.project === project).length} prompts
+                        </p>
+                      </CardContent>
+                    </Card>
                   ))}
                 </div>
-              </SortableContext>
+              ) : (
+                <SortableContext items={filteredPrompts} strategy={rectSortingStrategy}>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+                    {filteredPrompts.map((prompt) => (
+                      <PromptCard 
+                        key={prompt.id} 
+                        prompt={prompt}
+                        projects={projects}
+                        onEdit={() => handleEditPrompt(prompt)} 
+                        onMove={handleMovePrompt}
+                      />
+                    ))}
+                  </div>
+                </SortableContext>
+              )}
           </main>
         </div>
 

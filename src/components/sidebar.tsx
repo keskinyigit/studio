@@ -3,38 +3,36 @@
 
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
-import { BrainCircuit, Folder, Search, Star } from "lucide-react";
+import { Folder, Search, Star } from "lucide-react";
 
 interface SidebarProps {
-  projects: string[];
-  activeProject: string;
-  onSelectProject: (project: string | null) => void;
+  activeView: string;
+  onSelectView: (view: string) => void;
 }
 
 function SidebarButton({
-  label,
   icon,
   isActive,
   onClick,
+  label,
 }: {
-  label: string;
   icon: React.ReactNode;
   isActive: boolean;
   onClick: () => void;
+  label: string;
 }) {
   return (
-    <div className="relative">
-      <Button
+    <div className="relative group">
+       <Button
         variant="ghost"
         onClick={onClick}
         className={cn(
-          "w-full h-16 justify-start text-base rounded-none px-6",
+          "w-full h-16 justify-center text-base rounded-none px-6 relative",
           isActive ? "text-primary-foreground" : "text-gray-400 hover:text-white"
         )}
       >
-        <div className="flex items-center gap-4">
+        <div className="flex items-center">
           {icon}
-          <span>{label}</span>
         </div>
       </Button>
       {isActive && (
@@ -49,35 +47,31 @@ function SidebarButton({
   );
 }
 
-export function Sidebar({ projects, activeProject, onSelectProject }: SidebarProps) {
+export function Sidebar({ activeView, onSelectView }: SidebarProps) {
   return (
     <div className="fixed top-0 left-0 h-full w-24 bg-[hsl(var(--sidebar))] flex flex-col items-center py-6 z-50">
-      <a className="mb-8" href="/">
-        <BrainCircuit className="h-10 w-10 text-primary" />
+      <a className="mb-8 font-mono text-2xl font-bold text-primary" href="/">
+        Recall
       </a>
       <div className="w-full flex-1 space-y-2">
         <SidebarButton
-            label="Search"
-            icon={<Search className="h-6 w-6" />}
-            isActive={activeProject === 'Search'}
-            onClick={() => onSelectProject('Search')}
+            label="Projects"
+            icon={<Folder className="h-6 w-6" />}
+            isActive={activeView === 'Projects'}
+            onClick={() => onSelectView('Projects')}
         />
         <SidebarButton
             label="Favorites"
             icon={<Star className="h-6 w-6" />}
-            isActive={activeProject === 'Favorites'}
-            onClick={() => onSelectProject('Favorites')}
+            isActive={activeView === 'Favorites'}
+            onClick={() => onSelectView('Favorites')}
         />
-        <div className="my-4 border-t border-gray-700 mx-4"></div>
-        {projects.map((project) => (
-          <SidebarButton
-            key={project}
-            label={project}
-            icon={<Folder className="h-6 w-6" />}
-            isActive={activeProject === project}
-            onClick={() => onSelectProject(project)}
-          />
-        ))}
+        <SidebarButton
+            label="Search"
+            icon={<Search className="h-6 w-6" />}
+            isActive={activeView === 'Search'}
+            onClick={() => onSelectView('Search')}
+        />
       </div>
     </div>
   );
