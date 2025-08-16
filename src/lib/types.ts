@@ -9,4 +9,6 @@ export type Prompt = {
   project: string;
   version: string;
   isFavorite: boolean;
+  createdAt: Date;
+  updatedAt: Date;
 };

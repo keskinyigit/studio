@@ -84,8 +84,8 @@ export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: Pr
       form.reset({
         title: '',
         content: '',
-        project: '',
-        category: '',
+        project: 'General',
+        category: 'Uncategorized',
         version: '1.0',
         tags: '',
         isFavorite: false,
@@ -158,6 +158,7 @@ export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: Pr
     const snippet = data.content.substring(0, 100) + (data.content.length > 100 ? '...' : '');
     const tagsArray = data.tags ? data.tags.split(',').map(tag => tag.trim()).filter(Boolean) : [];
     
+    // The parent component will handle id, dates, and versioning.
     const savedPrompt: Prompt = {
       id: prompt?.id || '',
       title: data.title,
@@ -166,8 +167,10 @@ export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: Pr
       tags: tagsArray,
       category: data.category,
       project: data.project,
-      version: data.version,
+      version: prompt?.version || '1.0',
       isFavorite: data.isFavorite || false,
+      createdAt: prompt?.createdAt || new Date(),
+      updatedAt: prompt?.updatedAt || new Date(),
     };
     onSave(savedPrompt);
   };
@@ -246,7 +249,7 @@ export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: Pr
                 <FormField control={form.control} name="version" render={({ field }) => (
                     <FormItem>
                         <FormLabel>Version</FormLabel>
-                        <FormControl><Input placeholder="e.g., 1.0" {...field} /></FormControl>
+                        <FormControl><Input placeholder="e.g., 1.0" disabled {...field} /></FormControl>
                         <FormMessage />
                     </FormItem>
                 )}/>

@@ -13,9 +13,15 @@ import { SortableContext, arrayMove, rectSortingStrategy } from '@dnd-kit/sortab
 import { Sidebar } from '@/components/sidebar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Folder, ChevronLeft, ChevronRight, PlusCircle } from 'lucide-react';
+import { Folder, ChevronLeft, ChevronRight, PlusCircle, ArrowUpDown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { ThemeProvider } from 'next-themes';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 
 const initialPrompts: Prompt[] = [
   {
@@ -28,6 +34,8 @@ const initialPrompts: Prompt[] = [
     project: 'Novel In-Progress',
     version: '1.0',
     isFavorite: false,
+    createdAt: new Date('2023-10-26T10:00:00Z'),
+    updatedAt: new Date('2023-10-26T10:00:00Z'),
   },
   {
     id: '2',
@@ -37,8 +45,10 @@ const initialPrompts: Prompt[] = [
     tags: ['marketing', 'copywriting', 'product'],
     category: 'Business',
     project: 'AudioLaunch Q4',
-    version: '1.0',
+    version: '1.1',
     isFavorite: true,
+    createdAt: new Date('2023-10-25T14:30:00Z'),
+    updatedAt: new Date('2023-10-27T11:00:00Z'),
   },
   {
     id: '3',
@@ -50,6 +60,8 @@ const initialPrompts: Prompt[] = [
     project: 'Internationalization',
     version: '1.0',
     isFavorite: false,
+    createdAt: new Date('2023-10-24T09:00:00Z'),
+    updatedAt: new Date('2023-10-24T09:00:00Z'),
   },
   {
     id: '4',
@@ -61,6 +73,8 @@ const initialPrompts: Prompt[] = [
     project: 'Data Analysis Tool',
     version: '1.0',
     isFavorite: false,
+    createdAt: new Date('2023-11-01T11:20:00Z'),
+    updatedAt: new Date('2023-11-01T11:20:00Z'),
   },
     {
     id: '5',
@@ -70,8 +84,10 @@ const initialPrompts: Prompt[] = [
     tags: ['cooking', 'vegan', 'recipe'],
     category: 'Lifestyle',
     project: 'Personal',
-    version: '1.0',
+    version: '1.2',
     isFavorite: true,
+    createdAt: new Date('2023-10-20T18:00:00Z'),
+    updatedAt: new Date('2023-10-28T20:00:00Z'),
   },
   {
     id: '6',
@@ -83,6 +99,8 @@ const initialPrompts: Prompt[] = [
     project: 'Thesis Prep',
     version: '1.0',
     isFavorite: false,
+    createdAt: new Date('2023-10-29T16:00:00Z'),
+    updatedAt: new Date('2023-10-29T16:00:00Z'),
   },
    {
     id: '7',
@@ -94,6 +112,8 @@ const initialPrompts: Prompt[] = [
     project: 'Future Forward Podcast',
     version: '1.0',
     isFavorite: false,
+    createdAt: new Date('2023-10-15T12:00:00Z'),
+    updatedAt: new Date('2023-10-15T12:00:00Z'),
   },
   {
     id: '8',
@@ -105,6 +125,8 @@ const initialPrompts: Prompt[] = [
     project: 'Personal',
     version: '1.0',
     isFavorite: false,
+    createdAt: new Date('2023-11-02T08:00:00Z'),
+    updatedAt: new Date('2023-11-02T08:00:00Z'),
   },
     {
     id: '9',
@@ -116,10 +138,14 @@ const initialPrompts: Prompt[] = [
     project: 'Vacation 2024',
     version: '1.0',
     isFavorite: false,
+    createdAt: new Date('2023-10-22T13:45:00Z'),
+    updatedAt: new Date('2023-10-22T13:45:00Z'),
   },
 ];
 
 const PROMPTS_PER_PAGE = 8;
+type SortOption = 'createdAt' | 'updatedAt' | 'category';
+
 
 export default function Home() {
   const [prompts, setPrompts] = useState<Prompt[]>([]);
@@ -130,12 +156,19 @@ export default function Home() {
   const [activeView, setActiveView] = useState<string>('All Prompts');
   const [isAutoTagging, setIsAutoTagging] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
+  const [sortOption, setSortOption] = useState<SortOption>('updatedAt');
   const { toast } = useToast();
 
   useEffect(() => {
     const storedPrompts = localStorage.getItem('prompts');
     if (storedPrompts) {
-      setPrompts(JSON.parse(storedPrompts));
+      // Dates are stored as strings, so we need to convert them back
+      const parsedPrompts = JSON.parse(storedPrompts).map((p: Prompt) => ({
+        ...p,
+        createdAt: new Date(p.createdAt),
+        updatedAt: new Date(p.updatedAt),
+      }));
+      setPrompts(parsedPrompts);
     } else {
       setPrompts(initialPrompts);
     }
@@ -147,7 +180,7 @@ export default function Home() {
   
   useEffect(() => {
     setCurrentPage(1);
-  }, [activeView, searchQuery]);
+  }, [activeView, searchQuery, sortOption]);
 
 
   useEffect(() => {
@@ -173,6 +206,8 @@ export default function Home() {
             project: 'Clipboard Import',
             version: '1.0',
             isFavorite: false,
+            createdAt: new Date(),
+            updatedAt: new Date(),
           };
           
           setPrompts(prev => [newPrompt, ...prev]);
@@ -188,6 +223,8 @@ export default function Home() {
             project: 'Clipboard Import',
             version: '1.0',
             isFavorite: false,
+            createdAt: new Date(),
+            updatedAt: new Date(),
           };
           setPrompts(prev => [newPrompt, ...prev]);
         }
@@ -219,10 +256,25 @@ export default function Home() {
 
   const handleSavePrompt = (promptToSave: Prompt) => {
     let newPrompts = [...prompts];
+    const now = new Date();
+    
     if (editingPrompt) {
-      newPrompts = prompts.map(p => p.id === promptToSave.id ? promptToSave : p);
+      // Update existing prompt
+      const currentVersion = parseFloat(promptToSave.version) || 1.0;
+      newPrompts = prompts.map(p => p.id === promptToSave.id ? {
+        ...promptToSave,
+        updatedAt: now,
+        version: (currentVersion + 0.1).toFixed(1)
+      } : p);
     } else {
-      const newPrompt = { ...promptToSave, id: `prompt_${Date.now()}` };
+      // Create new prompt
+      const newPrompt = { 
+        ...promptToSave,
+        id: `prompt_${Date.now()}`,
+        createdAt: now,
+        updatedAt: now,
+        version: '1.0'
+      };
       newPrompts = [newPrompt, ...prompts];
     }
     setPrompts(newPrompts);
@@ -248,9 +300,10 @@ export default function Home() {
     return ['All', ...Array.from(projectSet)];
   }, [prompts]);
 
-  const filteredPrompts = useMemo(() => {
+  const filteredAndSortedPrompts = useMemo(() => {
     let intermediatePrompts = prompts;
 
+    // Filter by view
     if (activeView === 'All Prompts') {
       intermediatePrompts = prompts;
     } else if (activeView === 'Favorites') {
@@ -259,24 +312,37 @@ export default function Home() {
       intermediatePrompts = prompts.filter(p => p.project === activeView);
     }
 
-    if (!searchQuery) {
-      return intermediatePrompts;
+    // Filter by search query
+    if (searchQuery) {
+        intermediatePrompts = intermediatePrompts.filter(prompt => 
+        prompt.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        prompt.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        prompt.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        prompt.category.toLowerCase().includes(searchQuery.toLowerCase())
+      );
     }
-    
-    return intermediatePrompts.filter(prompt => 
-      prompt.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      prompt.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      prompt.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      prompt.category.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-  }, [prompts, searchQuery, activeView, projects]);
+
+    // Sort
+    return [...intermediatePrompts].sort((a, b) => {
+        switch (sortOption) {
+            case 'createdAt':
+                return b.createdAt.getTime() - a.createdAt.getTime();
+            case 'updatedAt':
+                return b.updatedAt.getTime() - a.updatedAt.getTime();
+            case 'category':
+                return a.category.localeCompare(b.category);
+            default:
+                return b.updatedAt.getTime() - a.updatedAt.getTime();
+        }
+    });
+  }, [prompts, searchQuery, activeView, projects, sortOption]);
   
   const paginatedPrompts = useMemo(() => {
     const startIndex = (currentPage - 1) * PROMPTS_PER_PAGE;
-    return filteredPrompts.slice(startIndex, startIndex + PROMPTS_PER_PAGE);
-  }, [filteredPrompts, currentPage]);
+    return filteredAndSortedPrompts.slice(startIndex, startIndex + PROMPTS_PER_PAGE);
+  }, [filteredAndSortedPrompts, currentPage]);
 
-  const totalPages = Math.ceil(filteredPrompts.length / PROMPTS_PER_PAGE);
+  const totalPages = Math.ceil(filteredAndSortedPrompts.length / PROMPTS_PER_PAGE);
 
   function handleDragEnd(event: DragEndEvent) {
     const {active, over} = event;
@@ -346,12 +412,34 @@ export default function Home() {
             <main className="flex-1 p-6 md:p-8 flex flex-col">
                <div className="flex justify-between items-center mb-6">
                   <h1 className="text-2xl md:text-3xl font-bold font-sans text-foreground/90">{getHeading()}</h1>
-                  {activeView === 'Projects' && (
-                     <Button variant="outline" onClick={handleNewPrompt}>
-                        <PlusCircle className="mr-2 h-4 w-4" />
-                        New Project
-                     </Button>
-                  )}
+                  <div className="flex items-center gap-2">
+                    {activeView === 'Projects' ? (
+                       <Button variant="outline" onClick={handleNewPrompt}>
+                          <PlusCircle className="mr-2 h-4 w-4" />
+                          New Project
+                       </Button>
+                    ) : (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="outline">
+                            <ArrowUpDown className="mr-2 h-4 w-4" />
+                            Sort By
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                          <DropdownMenuItem onClick={() => setSortOption('updatedAt')}>
+                            Date Modified
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => setSortOption('createdAt')}>
+                            Date Created
+                          </DropdownMenuItem>
+                           <DropdownMenuItem onClick={() => setSortOption('category')}>
+                            Category
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
+                  </div>
                </div>
                
                 <div className="flex-1">
