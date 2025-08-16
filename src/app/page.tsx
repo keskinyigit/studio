@@ -1,3 +1,204 @@
+
+"use client";
+
+import { useState, useEffect, useMemo } from 'react';
+import type { Prompt } from '@/lib/types';
+import { aiTagging } from '@/ai/flows/ai-tagging';
+import { Header } from '@/components/header';
+import { PromptCard } from '@/components/prompt-card';
+import { PromptDialog } from '@/components/prompt-dialog';
+import { ClipboardIndicator } from '@/components/clipboard-indicator';
+
+const initialPrompts: Prompt[] = [
+  {
+    id: '1',
+    title: 'Generate Sci-Fi Story Ideas',
+    content: 'Create a list of 10 unique sci-fi story concepts. Each concept should include a protagonist, a setting, and a central conflict. Focus on themes of artificial intelligence, space exploration, and post-apocalyptic societies. The tone should be thought-provoking and slightly dystopian.',
+    snippet: 'Create a list of 10 unique sci-fi story concepts. Each concept should include a protagonist, a setting...',
+    tags: ['creative writing', 'sci-fi', 'ideas'],
+    category: 'Writing',
+    project: 'Novel In-Progress',
+    version: '2.1',
+    color: 'border-l-4 border-purple-400',
+  },
+  {
+    id: '2',
+    title: 'Marketing Copy for New Headphones',
+    content: 'Write compelling marketing copy for a new line of noise-cancelling headphones. Highlight key features like battery life, sound quality, and comfort. Create a short, medium, and long version of the copy. Target audience: young professionals and students.',
+    snippet: 'Write compelling marketing copy for a new line of noise-cancelling headphones...',
+    tags: ['marketing', 'copywriting', 'product'],
+    category: 'Business',
+    project: 'AudioLaunch Q4',
+    version: '1.0',
+    color: 'border-l-4 border-blue-400',
+  },
+  {
+    id: '3',
+    title: 'Translate English to French',
+    content: 'Translate the following business email from English to formal French: "Dear Team, Please find attached the quarterly report. We will discuss the findings in our meeting on Friday. Best regards, Management"',
+    snippet: 'Translate the following business email from English to formal French...',
+    tags: ['translation', 'french', 'email'],
+    category: 'Communication',
+    project: 'Internationalization',
+    version: '1.0',
+    color: 'border-l-4 border-green-400',
+  },
+  {
+    id: '4',
+    title: 'Python Code for Data Scraping',
+    content: 'Write a Python script using BeautifulSoup and Requests to scrape the titles of all articles from the homepage of a news website. The script should handle potential errors and save the titles to a CSV file.',
+    snippet: 'Write a Python script using BeautifulSoup and Requests to scrape article titles...',
+    tags: ['python', 'coding', 'web scraping'],
+    category: 'Development',
+    project: 'Data Analysis Tool',
+    version: '3.5',
+    color: 'border-l-4 border-yellow-400',
+  },
+    {
+    id: '5',
+    title: 'Vegan Dinner Recipe',
+    content: 'Generate a recipe for a healthy and delicious vegan dinner that can be prepared in under 30 minutes. The recipe should include a list of ingredients and step-by-step instructions. Avoid common allergens like nuts.',
+    snippet: 'Generate a recipe for a healthy and delicious vegan dinner that can be prepared in under 30 minutes...',
+    tags: ['cooking', 'vegan', 'recipe'],
+    category: 'Lifestyle',
+    project: 'Personal',
+    version: '1.0',
+    color: 'border-l-4 border-red-400',
+  },
+  {
+    id: '6',
+    title: 'Summarize Research Paper',
+    content: 'Summarize a 10-page research paper on climate change into a 300-word executive summary. The summary should capture the key findings, methodology, and conclusions of the paper accurately.',
+    snippet: 'Summarize a 10-page research paper on climate change into a 300-word executive summary...',
+    tags: ['summarization', 'research', 'academic'],
+    category: 'Education',
+    project: 'Thesis Prep',
+    version: '1.8',
+    color: 'border-l-4 border-indigo-400',
+  },
+];
+
+
 export default function Home() {
-  return <></>;
+  const [prompts, setPrompts] = useState<Prompt[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingPrompt, setEditingPrompt] = useState<Prompt | null>(null);
+  const [showClipboardIndicator, setShowClipboardIndicator] = useState(false);
+
+  useEffect(() => {
+    // Simulate loading prompts
+    setPrompts(initialPrompts);
+  }, []);
+
+  useEffect(() => {
+    const handlePaste = async (event: ClipboardEvent) => {
+      const text = event.clipboardData?.getData('text');
+      if (text && text.trim().length > 10) {
+        
+        setShowClipboardIndicator(true);
+        const indicatorTimeout = setTimeout(() => setShowClipboardIndicator(false), 3000);
+
+        try {
+          const { suggestedTags, suggestedCategories } = await aiTagging({ promptText: text });
+          
+          const newPrompt: Prompt = {
+            id: `prompt_${Date.now()}`,
+            title: text.substring(0, 40) + '...',
+            content: text,
+            snippet: text.substring(0, 100) + '...',
+            tags: suggestedTags.slice(0, 3),
+            category: suggestedCategories[0] || 'Uncategorized',
+            project: 'Clipboard Import',
+            version: '1.0',
+            color: 'border-l-4 border-pink-400',
+          };
+          
+          setPrompts(prev => [newPrompt, ...prev]);
+        } catch (error) {
+          console.error("AI tagging failed:", error);
+          // Still add the prompt even if AI fails
+          const newPrompt: Prompt = {
+            id: `prompt_${Date.now()}`,
+            title: text.substring(0, 40) + '...',
+            content: text,
+            snippet: text.substring(0, 100) + '...',
+            tags: [],
+            category: 'Uncategorized',
+            project: 'Clipboard Import',
+            version: '1.0',
+            color: 'border-l-4 border-gray-400',
+          };
+          setPrompts(prev => [newPrompt, ...prev]);
+        }
+        
+        return () => clearTimeout(indicatorTimeout);
+      }
+    };
+
+    document.addEventListener('paste', handlePaste);
+    return () => {
+      document.removeEventListener('paste', handlePaste);
+    };
+  }, []);
+
+  const handleNewPrompt = () => {
+    setEditingPrompt(null);
+    setIsDialogOpen(true);
+  };
+  
+  const handleEditPrompt = (prompt: Prompt) => {
+    setEditingPrompt(prompt);
+    setIsDialogOpen(true);
+  };
+  
+  const handleDeletePrompt = (promptId: string) => {
+    setPrompts(prompts.filter(p => p.id !== promptId));
+    setIsDialogOpen(false);
+  };
+
+  const handleSavePrompt = (promptToSave: Prompt) => {
+    if (editingPrompt) {
+      setPrompts(prompts.map(p => p.id === promptToSave.id ? promptToSave : p));
+    } else {
+      setPrompts([{ ...promptToSave, id: `prompt_${Date.now()}` }, ...prompts]);
+    }
+    setIsDialogOpen(false);
+  };
+
+  const filteredPrompts = useMemo(() => {
+    return prompts.filter(prompt => 
+      prompt.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      prompt.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase())) ||
+      prompt.category.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [prompts, searchQuery]);
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <Header onNewPrompt={handleNewPrompt} onSearchChange={setSearchQuery} />
+      
+      <main className="px-4 md:px-6">
+        <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 2xl:columns-5 gap-6 space-y-6">
+          {filteredPrompts.map((prompt) => (
+            <div key={prompt.id} className="avoid-break data-[state=open]:animate-in data-[state=open]:fade-in-0">
+                <PromptCard prompt={prompt} onClick={() => handleEditPrompt(prompt)} />
+            </div>
+          ))}
+        </div>
+      </main>
+
+      {isDialogOpen && (
+        <PromptDialog
+          isOpen={isDialogOpen}
+          setIsOpen={setIsDialogOpen}
+          prompt={editingPrompt}
+          onSave={handleSavePrompt}
+          onDelete={handleDeletePrompt}
+        />
+      )}
+
+      {showClipboardIndicator && <ClipboardIndicator />}
+    </div>
+  );
 }
