@@ -324,7 +324,7 @@ export default function Home() {
         {isDialogOpen && (
           <PromptDialog
             isOpen={isDialogOpen}
-            setIsOpen={setIsOpen}
+            setIsOpen={setIsDialogOpen}
             prompt={editingPrompt}
             onSave={handleSavePrompt}
             onDelete={handleDeletePrompt}
