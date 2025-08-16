@@ -19,7 +19,7 @@ export function Header({ onNewPrompt, onSearchChange }: HeaderProps) {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                 <Input 
                     placeholder="Search prompts, tags, or projects..."
-                    className="pl-10 neumorphism-inset"
+                    className="pl-10 border-0 bg-transparent focus-visible:bg-card/80 focus-visible:ring-1 focus-visible:ring-primary/50 transition-all"
                     onChange={(e) => onSearchChange(e.target.value)}
                 />
             </div>

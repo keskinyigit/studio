@@ -91,11 +91,6 @@
 
 
 @layer utilities {
-  .neumorphism-inset {
-    box-shadow: inset 5px 5px 10px #0c1a3a,
-                inset -5px -5px 10px #14285c;
-  }
-
   .animate-logo-pulse {
     animation: logo-pulse 5s ease-in-out infinite;
   }
