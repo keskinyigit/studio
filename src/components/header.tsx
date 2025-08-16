@@ -13,7 +13,7 @@ type HeaderProps = {
 
 export function Header({ onNewPrompt, onSearchChange }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-lg">
+    <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-background/80 backdrop-blur-lg">
         <div className="container flex h-20 items-center justify-between">
              <div className="relative w-full max-w-md">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />

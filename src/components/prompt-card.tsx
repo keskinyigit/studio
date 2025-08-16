@@ -46,8 +46,8 @@ export function PromptCard({ prompt, projects, onEdit, onMove, onCopy, onToggleF
     <div ref={setNodeRef} style={style} {...attributes}>
        <Card 
         className="cursor-pointer transition-all duration-300 group flex flex-col h-full 
-                   bg-card/80 border border-border shadow-lg hover:shadow-primary/20 
-                   hover:-translate-y-1 backdrop-blur-sm"
+                   bg-card/60 border border-white/10 shadow-lg hover:shadow-primary/20 
+                   hover:-translate-y-2 backdrop-blur-xl"
       >
         <CardHeader className="flex-grow pb-2" {...listeners}>
             <CardTitle className="text-base font-semibold leading-tight font-sans truncate">{prompt.title}</CardTitle>

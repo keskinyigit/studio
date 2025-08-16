@@ -297,7 +297,7 @@ export default function Home() {
                        <Card
                         key={project}
                         onClick={() => setActiveView(project)}
-                        className="cursor-pointer transition-all duration-300 group flex flex-col h-full bg-card/80 border-border shadow-lg hover:shadow-primary/20"
+                        className="cursor-pointer transition-all duration-300 group flex flex-col h-full bg-card/60 border border-white/10 shadow-lg hover:shadow-primary/20 backdrop-blur-xl hover:-translate-y-2"
                       >
                         <CardHeader>
                             <CardTitle className="flex items-center gap-3 text-lg font-bold leading-tight font-sans">

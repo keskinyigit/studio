@@ -174,7 +174,7 @@ export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: Pr
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContent className="sm:max-w-[625px] bg-background/80 border-border backdrop-blur-lg shadow-2xl">
+      <DialogContent className="sm:max-w-[625px] bg-card/60 border border-white/10 backdrop-blur-xl shadow-2xl">
         <DialogHeader>
           <DialogTitle>{prompt ? 'Edit Prompt' : 'Create New Prompt'}</DialogTitle>
           <DialogDescription className="text-muted-foreground">
