@@ -40,12 +40,19 @@ export function PromptCard({ prompt, projects, onEdit, onMove, onCopy, onToggleF
     transition: 'transform 300ms ease-in-out',
   };
 
-  const stopPropagation = (e: React.MouseEvent) => e.stopPropagation();
+  const handleButtonClick = (e: React.MouseEvent, action: () => void) => {
+    e.stopPropagation();
+    action();
+  }
   
   return (
-    <div ref={setNodeRef} style={style} {...attributes}>
+    <div 
+      ref={setNodeRef} 
+      style={style} 
+      {...attributes} 
+      onClick={onEdit}
+    >
        <Card 
-        onClick={onEdit}
         className="cursor-pointer transition-all duration-300 group flex flex-col h-full 
                    bg-card/60 border border-white/10 shadow-lg hover:shadow-primary/20 
                    hover:-translate-y-2 backdrop-blur-xl"
@@ -66,11 +73,11 @@ export function PromptCard({ prompt, projects, onEdit, onMove, onCopy, onToggleF
                 <Badge key={tag} variant="secondary" className="font-normal text-xs rounded-md">{tag}</Badge>
               ))}
           </div>
-          <div className="w-full flex justify-end items-center gap-0.5" onClick={stopPropagation}>
+          <div className="w-full flex justify-end items-center gap-0.5">
             <TooltipProvider delayDuration={100}>
               <Tooltip>
                 <TooltipTrigger asChild>
-                   <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg" onClick={onToggleFavorite}>
+                   <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg" onClick={(e) => handleButtonClick(e, onToggleFavorite)}>
                       <Star className={cn("h-3.5 w-3.5", prompt.isFavorite ? "text-yellow-400 fill-yellow-400" : "text-muted-foreground")} />
                    </Button>
                 </TooltipTrigger>
@@ -78,7 +85,7 @@ export function PromptCard({ prompt, projects, onEdit, onMove, onCopy, onToggleF
               </Tooltip>
               <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg" onClick={onCopy}>
+                    <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg" onClick={(e) => handleButtonClick(e, onCopy)}>
                       <Copy className="h-3.5 w-3.5 text-muted-foreground" />
                     </Button>
                   </TooltipTrigger>
@@ -86,7 +93,7 @@ export function PromptCard({ prompt, projects, onEdit, onMove, onCopy, onToggleF
               </Tooltip>
               <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg" onClick={onEdit}>
+                    <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg" onClick={(e) => handleButtonClick(e, onEdit)}>
                       <Edit className="h-3.5 w-3.5 text-muted-foreground" />
                     </Button>
                   </TooltipTrigger>
@@ -94,11 +101,11 @@ export function PromptCard({ prompt, projects, onEdit, onMove, onCopy, onToggleF
               </Tooltip>
              <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg">
+                <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg" onClick={(e) => e.stopPropagation()}>
                   <Move className="h-3.5 w-3.5 text-muted-foreground" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent>
+              <DropdownMenuContent onClick={(e) => e.stopPropagation()}>
                 {projects.filter(p => p !== 'All' && p !== prompt.project).map(project => (
                   <DropdownMenuItem key={project} onClick={() => onMove(prompt.id, project)}>
                     <span>{project}</span>
