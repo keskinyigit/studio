@@ -6,7 +6,7 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { Plus_Jakarta_Sans, Space_Mono } from 'next/font/google';
 
 export const metadata: Metadata = {
-  title: 'PromptCraft AI',
+  title: 'Recall',
   description: 'A personal AI prompt management tool with a playful, cutting-edge interface.',
 };
 
@@ -38,8 +38,8 @@ export default function RootLayout({
       <body className="font-sans antialiased">
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
-          enableSystem
+          defaultTheme="light"
+          enableSystem={false}
           disableTransitionOnChange
         >
           {children}

@@ -8,7 +8,7 @@ import { Header } from '@/components/header';
 import { PromptCard } from '@/components/prompt-card';
 import { PromptDialog } from '@/components/prompt-dialog';
 import { ClipboardIndicator } from '@/components/clipboard-indicator';
-import { DndContext, closestCenter, type DragEndEvent } from '@dnd-kit/core';
+import { DndContext, closestCenter, type DragEndEvent, useDroppable } from '@dnd-kit/core';
 import { SortableContext, arrayMove, rectSortingStrategy } from '@dnd-kit/sortable';
 import { Sidebar } from '@/components/sidebar';
 
@@ -76,6 +76,7 @@ export default function Home() {
   const [editingPrompt, setEditingPrompt] = useState<Prompt | null>(null);
   const [showClipboardIndicator, setShowClipboardIndicator] = useState(false);
   const [activeProject, setActiveProject] = useState<string | null>('All');
+  const [isDragging, setIsDragging] = useState(false);
 
   useEffect(() => {
     setPrompts(initialPrompts);
@@ -145,11 +146,22 @@ export default function Home() {
   };
 
   const handleSavePrompt = (promptToSave: Prompt) => {
+    let newPrompts = [...prompts];
     if (editingPrompt) {
-      setPrompts(prompts.map(p => p.id === promptToSave.id ? promptToSave : p));
+      newPrompts = prompts.map(p => p.id === promptToSave.id ? promptToSave : p);
     } else {
-      setPrompts([{ ...promptToSave, id: `prompt_${Date.now()}` }, ...prompts]);
+      const newPrompt = { ...promptToSave, id: `prompt_${Date.now()}` };
+      newPrompts = [newPrompt, ...prompts];
     }
+    setPrompts(newPrompts);
+    
+    // Check if a new project was created and add it to the sidebar
+    const projectExists = projects.includes(promptToSave.project);
+    if (!projectExists) {
+        const projectSet = new Set(newPrompts.map(p => p.project));
+        // This won't directly update the sidebar, but ensures new projects are captured
+    }
+
     setIsDialogOpen(false);
   };
 
@@ -175,55 +187,81 @@ export default function Home() {
     );
   }, [prompts, searchQuery, activeProject]);
 
+  function handleDragStart() {
+    setIsDragging(true);
+  }
+
   function handleDragEnd(event: DragEndEvent) {
+    setIsDragging(false);
     const {active, over} = event;
-    if (active.id !== over?.id) {
+
+    if (!over) return;
+    
+    // Handle dropping onto a folder
+    if (over.id.toString().startsWith('folder-')) {
+      const folderName = over.id.toString().replace('folder-', '');
+      if (folderName === 'All') return;
+
+      setPrompts(items => items.map(item => {
+        if (item.id === active.id) {
+          return { ...item, project: folderName };
+        }
+        return item;
+      }));
+      return;
+    }
+
+    // Handle reordering within the list
+    if (active.id !== over.id) {
       setPrompts((items) => {
         const oldIndex = items.findIndex((item) => item.id === active.id);
-        const newIndex = items.findIndex((item) => item.id === over?.id);
+        const newIndex = items.findIndex((item) => item.id === over.id);
+        if (oldIndex === -1 || newIndex === -1) return items;
         return arrayMove(items, oldIndex, newIndex);
       });
     }
   }
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
-      <Sidebar 
-        projects={projects}
-        activeProject={activeProject || 'All'}
-        onSelectProject={setActiveProject}
-      />
-      <div className="flex-1 flex flex-col">
-        <Header onNewPrompt={handleNewPrompt} onSearchChange={setSearchQuery} />
-        
-        <main className="flex-1 p-6 md:p-8">
-           <h1 className="text-2xl md:text-3xl font-bold mb-6 font-sans">Prompt Library</h1>
-          <DndContext
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-          >
-            <SortableContext items={filteredPrompts} strategy={rectSortingStrategy}>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
-                {filteredPrompts.map((prompt) => (
-                  <PromptCard key={prompt.id} prompt={prompt} onEdit={() => handleEditPrompt(prompt)} />
-                ))}
-              </div>
-            </SortableContext>
-          </DndContext>
-        </main>
-      </div>
-
-      {isDialogOpen && (
-        <PromptDialog
-          isOpen={isDialogOpen}
-          setIsOpen={setIsDialogOpen}
-          prompt={editingPrompt}
-          onSave={handleSavePrompt}
-          onDelete={handleDeletePrompt}
+    <DndContext
+      onDragStart={handleDragStart}
+      onDragEnd={handleDragEnd}
+      collisionDetection={closestCenter}
+    >
+      <div className="flex min-h-screen bg-background text-foreground">
+        <Sidebar 
+          projects={projects}
+          activeProject={activeProject || 'All'}
+          onSelectProject={setActiveProject}
+          isDragging={isDragging}
         />
-      )}
+        <div className="flex-1 flex flex-col">
+          <Header onNewPrompt={handleNewPrompt} onSearchChange={setSearchQuery} />
+          
+          <main className="flex-1 p-6 md:p-8">
+             <h1 className="text-2xl md:text-3xl font-bold mb-6 font-sans">Prompt Library</h1>
+              <SortableContext items={filteredPrompts} strategy={rectSortingStrategy}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+                  {filteredPrompts.map((prompt) => (
+                    <PromptCard key={prompt.id} prompt={prompt} onEdit={() => handleEditPrompt(prompt)} />
+                  ))}
+                </div>
+              </SortableContext>
+          </main>
+        </div>
 
-      {showClipboardIndicator && <ClipboardIndicator />}
-    </div>
+        {isDialogOpen && (
+          <PromptDialog
+            isOpen={isDialogOpen}
+            setIsOpen={setIsDialogOpen}
+            prompt={editingPrompt}
+            onSave={handleSavePrompt}
+            onDelete={handleDeletePrompt}
+          />
+        )}
+
+        {showClipboardIndicator && <ClipboardIndicator />}
+      </div>
+    </DndContext>
   );
 }

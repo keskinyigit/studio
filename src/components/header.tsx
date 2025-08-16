@@ -30,7 +30,7 @@ export function Header({ onNewPrompt, onSearchChange }: HeaderProps) {
             <div className="flex items-center justify-end space-x-2">
                 <nav className="flex items-center gap-2">
                     <ThemeToggle />
-                    <Button onClick={onNewPrompt} className="rounded-full h-12 shadow-sm">
+                    <Button onClick={onNewPrompt} className="rounded-full h-12 shadow-sm glass-effect">
                         <PlusCircle className="h-5 w-5 mr-2" />
                         New Prompt
                     </Button>

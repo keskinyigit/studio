@@ -58,3 +58,9 @@
     @apply bg-background text-foreground;
   }
 }
+
+@layer components {
+    .glass-effect {
+        @apply bg-white/30 dark:bg-zinc-800/30 backdrop-blur-lg border border-white/20 dark:border-zinc-800/20 shadow-lg;
+    }
+}
