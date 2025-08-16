@@ -8,5 +8,4 @@ export type Prompt = {
   category: string;
   project: string;
   version: string;
-  color: string;
 };

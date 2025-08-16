@@ -50,16 +50,6 @@ type PromptDialogProps = {
   onDelete: (promptId: string) => void;
 };
 
-const defaultColors = [
-    'border-l-4 border-purple-400',
-    'border-l-4 border-blue-400',
-    'border-l-4 border-green-400',
-    'border-l-4 border-yellow-400',
-    'border-l-4 border-red-400',
-    'border-l-4 border-indigo-400',
-    'border-l-4 border-pink-400',
-];
-
 export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: PromptDialogProps) {
   const [isImproving, setIsImproving] = useState(false);
   const [isTagging, setIsTagging] = useState(false);
@@ -173,7 +163,6 @@ export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: Pr
       category: data.category,
       project: data.project,
       version: data.version,
-      color: prompt?.color || defaultColors[Math.floor(Math.random() * defaultColors.length)],
     };
     onSave(savedPrompt);
   };

@@ -4,6 +4,7 @@
 import { BrainCircuit, PlusCircle, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { ThemeToggle } from './theme-toggle';
 
 type HeaderProps = {
     onNewPrompt: () => void;
@@ -16,8 +17,8 @@ export function Header({ onNewPrompt, onSearchChange }: HeaderProps) {
         <div className="container flex h-16 items-center">
             <div className="mr-4 hidden md:flex">
                 <a className="mr-6 flex items-center space-x-2" href="/">
-                    <BrainCircuit className="h-6 w-6 text-primary" />
-                    <span className="hidden font-bold sm:inline-block font-headline">
+                    <BrainCircuit className="h-6 w-6" />
+                    <span className="hidden font-bold sm:inline-block">
                         PromptCraft AI
                     </span>
                 </a>
@@ -35,7 +36,8 @@ export function Header({ onNewPrompt, onSearchChange }: HeaderProps) {
                         />
                     </div>
                 </div>
-                <nav className="flex items-center">
+                <nav className="flex items-center gap-2">
+                    <ThemeToggle />
                     <Button onClick={onNewPrompt}>
                         <PlusCircle className="h-4 w-4 mr-2" />
                         New Prompt

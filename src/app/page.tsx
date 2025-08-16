@@ -8,6 +8,9 @@ import { Header } from '@/components/header';
 import { PromptCard } from '@/components/prompt-card';
 import { PromptDialog } from '@/components/prompt-dialog';
 import { ClipboardIndicator } from '@/components/clipboard-indicator';
+import { DndContext, closestCenter, type DragEndEvent } from '@dnd-kit/core';
+import { SortableContext, arrayMove, rectSortingStrategy } from '@dnd-kit/sortable';
+import { Sidebar } from '@/components/sidebar';
 
 const initialPrompts: Prompt[] = [
   {
@@ -18,8 +21,6 @@ const initialPrompts: Prompt[] = [
     tags: ['creative writing', 'sci-fi', 'ideas'],
     category: 'Writing',
     project: 'Novel In-Progress',
-    version: '2.1',
-    color: 'border-l-4 border-purple-400',
   },
   {
     id: '2',
@@ -29,8 +30,6 @@ const initialPrompts: Prompt[] = [
     tags: ['marketing', 'copywriting', 'product'],
     category: 'Business',
     project: 'AudioLaunch Q4',
-    version: '1.0',
-    color: 'border-l-4 border-blue-400',
   },
   {
     id: '3',
@@ -40,8 +39,6 @@ const initialPrompts: Prompt[] = [
     tags: ['translation', 'french', 'email'],
     category: 'Communication',
     project: 'Internationalization',
-    version: '1.0',
-    color: 'border-l-4 border-green-400',
   },
   {
     id: '4',
@@ -51,8 +48,6 @@ const initialPrompts: Prompt[] = [
     tags: ['python', 'coding', 'web scraping'],
     category: 'Development',
     project: 'Data Analysis Tool',
-    version: '3.5',
-    color: 'border-l-4 border-yellow-400',
   },
     {
     id: '5',
@@ -62,8 +57,6 @@ const initialPrompts: Prompt[] = [
     tags: ['cooking', 'vegan', 'recipe'],
     category: 'Lifestyle',
     project: 'Personal',
-    version: '1.0',
-    color: 'border-l-4 border-red-400',
   },
   {
     id: '6',
@@ -73,11 +66,8 @@ const initialPrompts: Prompt[] = [
     tags: ['summarization', 'research', 'academic'],
     category: 'Education',
     project: 'Thesis Prep',
-    version: '1.8',
-    color: 'border-l-4 border-indigo-400',
   },
 ];
-
 
 export default function Home() {
   const [prompts, setPrompts] = useState<Prompt[]>([]);
@@ -85,9 +75,9 @@ export default function Home() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingPrompt, setEditingPrompt] = useState<Prompt | null>(null);
   const [showClipboardIndicator, setShowClipboardIndicator] = useState(false);
+  const [activeProject, setActiveProject] = useState<string | null>(null);
 
   useEffect(() => {
-    // Simulate loading prompts
     setPrompts(initialPrompts);
   }, []);
 
@@ -111,13 +101,11 @@ export default function Home() {
             category: suggestedCategories[0] || 'Uncategorized',
             project: 'Clipboard Import',
             version: '1.0',
-            color: 'border-l-4 border-pink-400',
           };
           
           setPrompts(prev => [newPrompt, ...prev]);
         } catch (error) {
           console.error("AI tagging failed:", error);
-          // Still add the prompt even if AI fails
           const newPrompt: Prompt = {
             id: `prompt_${Date.now()}`,
             title: text.substring(0, 40) + '...',
@@ -127,7 +115,6 @@ export default function Home() {
             category: 'Uncategorized',
             project: 'Clipboard Import',
             version: '1.0',
-            color: 'border-l-4 border-gray-400',
           };
           setPrompts(prev => [newPrompt, ...prev]);
         }
@@ -136,9 +123,9 @@ export default function Home() {
       }
     };
 
-    document.addEventListener('paste', handlePaste);
+    window.addEventListener('paste', handlePaste);
     return () => {
-      document.removeEventListener('paste', handlePaste);
+      window.removeEventListener('paste', handlePaste);
     };
   }, []);
 
@@ -166,27 +153,60 @@ export default function Home() {
     setIsDialogOpen(false);
   };
 
+  const projects = useMemo(() => {
+    const projectSet = new Set(prompts.map(p => p.project));
+    return ['All', ...Array.from(projectSet)];
+  }, [prompts]);
+
   const filteredPrompts = useMemo(() => {
-    return prompts.filter(prompt => 
+    let projectFiltered = prompts;
+    if (activeProject && activeProject !== 'All') {
+      projectFiltered = prompts.filter(p => p.project === activeProject);
+    }
+
+    return projectFiltered.filter(prompt => 
       prompt.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       prompt.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase())) ||
       prompt.category.toLowerCase().includes(searchQuery.toLowerCase())
     );
-  }, [prompts, searchQuery]);
+  }, [prompts, searchQuery, activeProject]);
+
+  function handleDragEnd(event: DragEndEvent) {
+    const {active, over} = event;
+    if (active.id !== over?.id) {
+      setPrompts((items) => {
+        const oldIndex = items.findIndex((item) => item.id === active.id);
+        const newIndex = items.findIndex((item) => item.id === over?.id);
+        return arrayMove(items, oldIndex, newIndex);
+      });
+    }
+  }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <Header onNewPrompt={handleNewPrompt} onSearchChange={setSearchQuery} />
-      
-      <main className="px-4 md:px-6">
-        <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 2xl:columns-5 gap-6 space-y-6">
-          {filteredPrompts.map((prompt) => (
-            <div key={prompt.id} className="avoid-break data-[state=open]:animate-in data-[state=open]:fade-in-0">
-                <PromptCard prompt={prompt} onClick={() => handleEditPrompt(prompt)} />
-            </div>
-          ))}
-        </div>
-      </main>
+    <div className="flex min-h-screen bg-background text-foreground">
+      <Sidebar 
+        projects={projects}
+        activeProject={activeProject || 'All'}
+        onSelectProject={setActiveProject}
+      />
+      <div className="flex-1 flex flex-col">
+        <Header onNewPrompt={handleNewPrompt} onSearchChange={setSearchQuery} />
+        
+        <main className="flex-1 p-4 md:p-6">
+          <DndContext
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext items={filteredPrompts} strategy={rectSortingStrategy}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+                {filteredPrompts.map((prompt) => (
+                  <PromptCard key={prompt.id} prompt={prompt} onEdit={() => handleEditPrompt(prompt)} />
+                ))}
+              </div>
+            </SortableContext>
+          </DndContext>
+        </main>
+      </div>
 
       {isDialogOpen && (
         <PromptDialog
