@@ -8,4 +8,5 @@ export type Prompt = {
   category: string;
   project: string;
   version: string;
+  isFavorite: boolean;
 };

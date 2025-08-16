@@ -13,6 +13,7 @@ import { SortableContext, arrayMove, rectSortingStrategy } from '@dnd-kit/sortab
 import { Sidebar } from '@/components/sidebar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Folder } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 const initialPrompts: Prompt[] = [
   {
@@ -24,6 +25,7 @@ const initialPrompts: Prompt[] = [
     category: 'Writing',
     project: 'Novel In-Progress',
     version: '1.0',
+    isFavorite: false,
   },
   {
     id: '2',
@@ -34,6 +36,7 @@ const initialPrompts: Prompt[] = [
     category: 'Business',
     project: 'AudioLaunch Q4',
     version: '1.0',
+    isFavorite: true,
   },
   {
     id: '3',
@@ -44,6 +47,7 @@ const initialPrompts: Prompt[] = [
     category: 'Communication',
     project: 'Internationalization',
     version: '1.0',
+    isFavorite: false,
   },
   {
     id: '4',
@@ -54,6 +58,7 @@ const initialPrompts: Prompt[] = [
     category: 'Development',
     project: 'Data Analysis Tool',
     version: '1.0',
+    isFavorite: false,
   },
     {
     id: '5',
@@ -64,6 +69,7 @@ const initialPrompts: Prompt[] = [
     category: 'Lifestyle',
     project: 'Personal',
     version: '1.0',
+    isFavorite: true,
   },
   {
     id: '6',
@@ -74,6 +80,7 @@ const initialPrompts: Prompt[] = [
     category: 'Education',
     project: 'Thesis Prep',
     version: '1.0',
+    isFavorite: false,
   },
 ];
 
@@ -83,14 +90,28 @@ export default function Home() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingPrompt, setEditingPrompt] = useState<Prompt | null>(null);
   const [showClipboardIndicator, setShowClipboardIndicator] = useState(false);
-  const [activeView, setActiveView] = useState<string>('All'); // Can be 'All', 'Projects', 'Favorites', 'Search' or a project name
+  const [activeView, setActiveView] = useState<string>('Projects'); // Can be 'All', 'Projects', 'Favorites', 'Search' or a project name
+  const [isAutoTagging, setIsAutoTagging] = useState(true);
+  const { toast } = useToast();
 
   useEffect(() => {
-    setPrompts(initialPrompts);
+    // In a real app, you'd fetch this from local storage or an API
+    const storedPrompts = localStorage.getItem('prompts');
+    if (storedPrompts) {
+      setPrompts(JSON.parse(storedPrompts));
+    } else {
+      setPrompts(initialPrompts);
+    }
   }, []);
 
   useEffect(() => {
+    localStorage.setItem('prompts', JSON.stringify(prompts));
+  }, [prompts]);
+
+  useEffect(() => {
     const handlePaste = async (event: ClipboardEvent) => {
+      if (!isAutoTagging) return;
+
       const text = event.clipboardData?.getData('text');
       if (text && text.trim().length > 10) {
         
@@ -109,6 +130,7 @@ export default function Home() {
             category: suggestedCategories[0] || 'Uncategorized',
             project: 'Clipboard Import',
             version: '1.0',
+            isFavorite: false,
           };
           
           setPrompts(prev => [newPrompt, ...prev]);
@@ -123,6 +145,7 @@ export default function Home() {
             category: 'Uncategorized',
             project: 'Clipboard Import',
             version: '1.0',
+            isFavorite: false,
           };
           setPrompts(prev => [newPrompt, ...prev]);
         }
@@ -135,7 +158,7 @@ export default function Home() {
     return () => {
       window.removeEventListener('paste', handlePaste);
     };
-  }, []);
+  }, [isAutoTagging]);
 
   const handleNewPrompt = () => {
     setEditingPrompt(null);
@@ -164,22 +187,42 @@ export default function Home() {
     setIsDialogOpen(false);
   };
 
+  const handleCopyPrompt = (content: string) => {
+    navigator.clipboard.writeText(content);
+    toast({
+      title: "Prompt Copied!",
+      description: "The prompt content is now in your clipboard.",
+    });
+  };
+
+  const handleToggleFavorite = (promptId: string) => {
+    setPrompts(prompts.map(p => p.id === promptId ? { ...p, isFavorite: !p.isFavorite } : p));
+  };
+
+
   const projects = useMemo(() => {
-    const projectSet = new Set(prompts.map(p => p.project).filter(p => p !== 'All'));
+    const projectSet = new Set(prompts.map(p => p.project).filter(Boolean));
     return ['All', ...Array.from(projectSet)];
   }, [prompts]);
 
   const filteredPrompts = useMemo(() => {
     let projectFiltered = prompts;
 
-    const isProjectView = projects.includes(activeView);
-    if (activeView && isProjectView && activeView !== 'All') {
-      projectFiltered = prompts.filter(p => p.project === activeView);
+    if (activeView === 'Favorites') {
+       projectFiltered = prompts.filter(p => p.isFavorite);
+    } else {
+      const isProjectView = projects.includes(activeView);
+      if (activeView && isProjectView && activeView !== 'All') {
+        projectFiltered = prompts.filter(p => p.project === activeView);
+      }
     }
+    
 
     if (!searchQuery) {
       return projectFiltered;
     }
+
+    setActiveView('Search');
 
     return projectFiltered.filter(prompt => 
       prompt.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -213,11 +256,8 @@ export default function Home() {
   };
 
   const handleSelectView = (view: string) => {
-    if (view === 'Projects') {
-        setActiveView('Projects');
-    } else {
-        setActiveView(view);
-    }
+      setSearchQuery(''); // Clear search when changing views
+      setActiveView(view);
   };
 
 
@@ -230,12 +270,14 @@ export default function Home() {
         <Sidebar 
           activeView={activeView}
           onSelectView={handleSelectView}
+          isAutoTagging={isAutoTagging}
+          onAutoTaggingChange={setIsAutoTagging}
         />
         <div className="flex-1 flex flex-col pl-24">
           <Header onNewPrompt={handleNewPrompt} onSearchChange={setSearchQuery} />
           
           <main className="flex-1 p-6 md:p-8">
-             <h1 className="text-2xl md:text-3xl font-bold font-sans mb-4">Prompt Library</h1>
+             <h1 className="text-2xl md:text-3xl font-bold font-sans mb-6">{activeView === 'Search' ? `Search results for "${searchQuery}"` : activeView}</h1>
              
               {activeView === 'Projects' ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
@@ -269,6 +311,8 @@ export default function Home() {
                         projects={projects}
                         onEdit={() => handleEditPrompt(prompt)} 
                         onMove={handleMovePrompt}
+                        onCopy={() => handleCopyPrompt(prompt.content)}
+                        onToggleFavorite={() => handleToggleFavorite(prompt.id)}
                       />
                     ))}
                   </div>
@@ -280,7 +324,7 @@ export default function Home() {
         {isDialogOpen && (
           <PromptDialog
             isOpen={isDialogOpen}
-            setIsOpen={setIsDialogOpen}
+            setIsOpen={setIsOpen}
             prompt={editingPrompt}
             onSave={handleSavePrompt}
             onDelete={handleDeletePrompt}

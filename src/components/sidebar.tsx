@@ -3,11 +3,17 @@
 
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
-import { Folder, Search, Star } from "lucide-react";
+import { Folder, Search, Star, Bot } from "lucide-react";
+import { Switch } from "./ui/switch";
+import { Label } from "./ui/label";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
+
 
 interface SidebarProps {
   activeView: string;
   onSelectView: (view: string) => void;
+  isAutoTagging: boolean;
+  onAutoTaggingChange: (value: boolean) => void;
 }
 
 function SidebarButton({
@@ -22,32 +28,32 @@ function SidebarButton({
   label: string;
 }) {
   return (
-    <div className="relative group">
-       <Button
-        variant="ghost"
-        onClick={onClick}
-        className={cn(
-          "w-full h-16 justify-center text-base rounded-none px-6 relative",
-          isActive ? "text-primary-foreground" : "text-gray-400 hover:text-white"
-        )}
-      >
-        <div className="flex items-center">
-          {icon}
-        </div>
-      </Button>
-      {isActive && (
-        <div
-          className="absolute -right-[1px] top-0 h-full w-[41px] bg-background"
-          style={{
-            clipPath: 'path("M 0 0 L 40 18 C 30 20, 30 44, 40 46 L 0 64 Z")',
-          }}
-        ></div>
-      )}
-    </div>
+      <TooltipProvider>
+        <Tooltip>
+            <TooltipTrigger asChild>
+                <Button
+                    variant="ghost"
+                    onClick={onClick}
+                    className={cn(
+                    "w-full h-16 justify-center text-base rounded-none px-6 relative group",
+                    isActive ? "bg-background text-primary" : "text-gray-400 hover:bg-background hover:text-primary"
+                    )}
+                >
+                    <div className="flex items-center">
+                    {icon}
+                    </div>
+                </Button>
+            </TooltipTrigger>
+            <TooltipContent side="right">
+                <p>{label}</p>
+            </TooltipContent>
+        </Tooltip>
+    </TooltipProvider>
+
   );
 }
 
-export function Sidebar({ activeView, onSelectView }: SidebarProps) {
+export function Sidebar({ activeView, onSelectView, isAutoTagging, onAutoTaggingChange }: SidebarProps) {
   return (
     <div className="fixed top-0 left-0 h-full w-24 bg-[hsl(var(--sidebar))] flex flex-col items-center py-6 z-50">
       <a className="mb-8 font-mono text-2xl font-bold text-primary" href="/">
@@ -57,7 +63,7 @@ export function Sidebar({ activeView, onSelectView }: SidebarProps) {
         <SidebarButton
             label="Projects"
             icon={<Folder className="h-6 w-6" />}
-            isActive={activeView === 'Projects'}
+            isActive={activeView === 'Projects' || (!['Favorites', 'Search'].includes(activeView) && activeView !== 'Projects')}
             onClick={() => onSelectView('Projects')}
         />
         <SidebarButton
@@ -72,6 +78,26 @@ export function Sidebar({ activeView, onSelectView }: SidebarProps) {
             isActive={activeView === 'Search'}
             onClick={() => onSelectView('Search')}
         />
+      </div>
+
+       <div className="w-full flex flex-col items-center p-4 gap-4">
+         <TooltipProvider>
+           <Tooltip>
+             <TooltipTrigger>
+                <Bot className="h-6 w-6 text-gray-400" />
+             </TooltipTrigger>
+             <TooltipContent side="right">
+                <p>Toggle AI auto-tagging on paste</p>
+             </TooltipContent>
+           </Tooltip>
+         </TooltipProvider>
+        <div className="flex items-center space-x-2">
+            <Switch
+                id="ai-autotag"
+                checked={isAutoTagging}
+                onCheckedChange={onAutoTaggingChange}
+            />
+        </div>
       </div>
     </div>
   );

@@ -38,6 +38,7 @@ const promptSchema = z.object({
   category: z.string().min(1, { message: 'Category is required.' }),
   version: z.string().min(1, { message: 'Version is required.' }),
   tags: z.string().optional(),
+  isFavorite: z.boolean().optional(),
 });
 
 type PromptFormValues = z.infer<typeof promptSchema>;
@@ -64,6 +65,7 @@ export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: Pr
       category: '',
       version: '1.0',
       tags: '',
+      isFavorite: false,
     },
   });
 
@@ -76,6 +78,7 @@ export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: Pr
         category: prompt.category,
         version: prompt.version,
         tags: prompt.tags.join(', '),
+        isFavorite: prompt.isFavorite,
       });
     } else {
       form.reset({
@@ -85,6 +88,7 @@ export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: Pr
         category: '',
         version: '1.0',
         tags: '',
+        isFavorite: false,
       });
     }
   }, [prompt, form]);
@@ -163,6 +167,7 @@ export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: Pr
       category: data.category,
       project: data.project,
       version: data.version,
+      isFavorite: data.isFavorite || false,
     };
     onSave(savedPrompt);
   };
