@@ -7,7 +7,7 @@
  * configured `ai` object without having to redefine it.
  */
 
-import { genkit } from 'genkit';
+import { genkit } from '@genkit-ai/core';
 import { googleAI } from '@genkit-ai/googleai';
 import 'dotenv/config';
 
