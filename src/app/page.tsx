@@ -46,7 +46,13 @@ type SortOption = 'createdAt' | 'updatedAt' | 'category';
 
 
 export default function Home() {
-  const [prompts, setPrompts] = useState<Prompt[]>([]);
+  const [prompts, setPrompts] = useState<Prompt[]>(() => {
+    // Clear old data on initial load
+    if (typeof window !== 'undefined') {
+        localStorage.removeItem('prompts');
+    }
+    return initialPrompts;
+  });
   const [searchQuery, setSearchQuery] = useState('');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingPrompt, setEditingPrompt] = useState<Prompt | null>(null);
@@ -60,15 +66,8 @@ export default function Home() {
 
   useEffect(() => {
     setIsClient(true);
-    // Clear localStorage for a clean start on this version of the app
-    // In a real-world scenario, you might use a versioning system for migrations
-    localStorage.removeItem('prompts');
-    setPrompts(initialPrompts);
   }, []);
 
-  useEffect(() => {
-    // This effect now does nothing, preventing re-hydration with old data.
-  }, [prompts]);
   
   useEffect(() => {
     setCurrentPage(1);
@@ -246,7 +245,7 @@ export default function Home() {
   
   const paginatedPrompts = useMemo(() => {
     const startIndex = (currentPage - 1) * PROMPTS_PER_PAGE;
-    return filteredAndSortedPrompts.slice(startIndex, startIndex, PROMPTS_PER_PAGE);
+    return filteredAndSortedPrompts.slice(startIndex, startIndex + PROMPTS_PER_PAGE);
   }, [filteredAndSortedPrompts, currentPage]);
 
   const totalPages = Math.ceil(filteredAndSortedPrompts.length / PROMPTS_PER_PAGE);
@@ -313,77 +312,77 @@ export default function Home() {
       return null; // Or a loading spinner
     }
     return (
-      <DndContext
-        onDragEnd={handleDragEnd}
-        collisionDetection={closestCenter}
-      >
-        <div className="flex min-h-screen bg-background text-foreground">
-          <Sidebar 
-            activeView={activeView}
-            onSelectView={handleSelectView}
-            isAutoTagging={isAutoTagging}
-            onAutoTaggingChange={setIsAutoTagging}
-          />
-          <div className="flex-1 flex flex-col pl-20">
-            <Header onNewPrompt={handleNewPrompt} onSearchChange={setSearchQuery} />
-            
-            <main className="flex-1 p-6 md:p-8 flex flex-col">
-               <div className="flex justify-between items-center mb-6">
-                  <h1 className="text-2xl md:text-3xl font-bold font-sans text-foreground/90">{getHeading()}</h1>
-                  <div className="flex items-center gap-2">
-                    {activeView === 'Projects' ? (
-                       <Button variant="outline" onClick={handleNewPrompt}>
-                          <PlusCircle className="mr-2 h-4 w-4" />
-                          New Project
-                       </Button>
-                    ) : (
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="outline">
-                            <ArrowUpDown className="mr-2 h-4 w-4" />
-                            Sort By
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent>
-                          <DropdownMenuItem onClick={() => setSortOption('updatedAt')}>
-                            Date Modified
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => setSortOption('createdAt')}>
-                            Date Created
-                          </DropdownMenuItem>
-                           <DropdownMenuItem onClick={() => setSortOption('category')}>
-                            Category
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    )}
-                  </div>
-               </div>
-               
-                <div className="flex-1">
+      <div className="flex min-h-screen bg-background text-foreground">
+        <Sidebar 
+          activeView={activeView}
+          onSelectView={handleSelectView}
+          isAutoTagging={isAutoTagging}
+          onAutoTaggingChange={setIsAutoTagging}
+        />
+        <div className="flex-1 flex flex-col pl-20">
+          <Header onNewPrompt={handleNewPrompt} onSearchChange={setSearchQuery} />
+          
+          <main className="flex-1 p-6 md:p-8 flex flex-col">
+             <div className="flex justify-between items-center mb-6">
+                <h1 className="text-2xl md:text-3xl font-bold font-sans text-foreground/90">{getHeading()}</h1>
+                <div className="flex items-center gap-2">
                   {activeView === 'Projects' ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4 gap-6">
-                      {projects.filter(p => p !== 'All').map(project => (
-                         <Card
-                          key={project}
-                          onClick={() => setActiveView(project)}
-                          className="cursor-pointer transition-all duration-300 group flex flex-col h-full bg-card/60 border border-white/10 shadow-lg hover:shadow-primary/20 backdrop-blur-xl hover:-translate-y-2"
-                        >
-                          <CardHeader>
-                              <CardTitle className="flex items-center gap-3 text-lg font-bold leading-tight font-sans">
-                                <Folder className="w-6 h-6 text-foreground/80"/> 
-                                {project}
-                              </CardTitle>
-                          </CardHeader>
-                          <CardContent>
-                            <p className="text-sm text-muted-foreground">
-                              {prompts.filter(p => p.project === project).length} prompts
-                            </p>
-                          </CardContent>
-                        </Card>
-                      ))}
-                    </div>
+                     <Button variant="outline" onClick={handleNewPrompt}>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        New Project
+                     </Button>
                   ) : (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline">
+                          <ArrowUpDown className="mr-2 h-4 w-4" />
+                          Sort By
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                        <DropdownMenuItem onClick={() => setSortOption('updatedAt')}>
+                          Date Modified
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setSortOption('createdAt')}>
+                          Date Created
+                        </DropdownMenuItem>
+                         <DropdownMenuItem onClick={() => setSortOption('category')}>
+                          Category
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
+                </div>
+             </div>
+             
+              <div className="flex-1">
+                {activeView === 'Projects' ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4 gap-6">
+                    {projects.filter(p => p !== 'All').map(project => (
+                       <Card
+                        key={project}
+                        onClick={() => setActiveView(project)}
+                        className="cursor-pointer transition-all duration-300 group flex flex-col h-full bg-card/60 border border-white/10 shadow-lg hover:shadow-primary/20 backdrop-blur-xl hover:-translate-y-2"
+                      >
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-3 text-lg font-bold leading-tight font-sans">
+                              <Folder className="w-6 h-6 text-foreground/80"/> 
+                              {project}
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <p className="text-sm text-muted-foreground">
+                            {prompts.filter(p => p.project === project).length} prompts
+                          </p>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                ) : (
+                  <DndContext
+                    onDragEnd={handleDragEnd}
+                    collisionDetection={closestCenter}
+                  >
                     <SortableContext items={paginatedPrompts.map(p => p.id)}>
                        <Masonry
                           breakpointCols={breakpointColumnsObj}
@@ -405,38 +404,38 @@ export default function Home() {
                         ))}
                       </Masonry>
                     </SortableContext>
-                  )}
-                </div>
-
-                {totalPages > 1 && activeView !== 'Projects' && (
-                  <div className="flex justify-center items-center mt-8 gap-2">
-                      <Button variant="outline" size="icon" onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1}>
-                          <ChevronLeft className="h-4 w-4" />
-                      </Button>
-                      <span className="text-sm text-muted-foreground">
-                          Page {currentPage} of {totalPages}
-                      </span>
-                      <Button variant="outline" size="icon" onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages}>
-                          <ChevronRight className="h-4 w-4" />
-                      </Button>
-                  </div>
+                  </DndContext>
                 )}
-            </main>
-          </div>
+              </div>
 
-          {isDialogOpen && (
-            <PromptDialog
-              isOpen={isDialogOpen}
-              setIsOpen={setIsDialogOpen}
-              prompt={editingPrompt}
-              onSave={handleSavePrompt}
-              onDelete={handleDeletePrompt}
-            />
-          )}
-
-          {showClipboardIndicator && <ClipboardIndicator />}
+              {totalPages > 1 && activeView !== 'Projects' && (
+                <div className="flex justify-center items-center mt-8 gap-2">
+                    <Button variant="outline" size="icon" onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1}>
+                        <ChevronLeft className="h-4 w-4" />
+                    </Button>
+                    <span className="text-sm text-muted-foreground">
+                        Page {currentPage} of {totalPages}
+                    </span>
+                    <Button variant="outline" size="icon" onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages}>
+                        <ChevronRight className="h-4 w-4" />
+                    </Button>
+                </div>
+              )}
+          </main>
         </div>
-      </DndContext>
+
+        {isDialogOpen && (
+          <PromptDialog
+            isOpen={isDialogOpen}
+            setIsOpen={setIsDialogOpen}
+            prompt={editingPrompt}
+            onSave={handleSavePrompt}
+            onDelete={handleDeletePrompt}
+          />
+        )}
+
+        {showClipboardIndicator && <ClipboardIndicator />}
+      </div>
     );
   }
 
