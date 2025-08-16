@@ -183,7 +183,7 @@ export default function Home() {
   }
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
+    <div className="flex min-h-screen bg-background text-foreground font-sans">
       <Sidebar 
         projects={projects}
         activeProject={activeProject || 'All'}
@@ -192,7 +192,8 @@ export default function Home() {
       <div className="flex-1 flex flex-col">
         <Header onNewPrompt={handleNewPrompt} onSearchChange={setSearchQuery} />
         
-        <main className="flex-1 p-4 md:p-6">
+        <main className="flex-1 p-6 md:p-8">
+           <h1 className="text-2xl md:text-3xl font-bold mb-6">Prompt Library</h1>
           <DndContext
             collisionDetection={closestCenter}
             onDragEnd={handleDragEnd}

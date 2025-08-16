@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { Folder } from 'lucide-react';
 
 type PromptCardProps = {
   prompt: Prompt;
@@ -31,24 +32,23 @@ export function PromptCard({ prompt, onEdit }: PromptCardProps) {
     <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
       <Card
         onClick={onEdit}
-        className={cn("cursor-pointer bg-card transition-all duration-200 hover:shadow-xl hover:-translate-y-1")}
+        className={cn("cursor-pointer bg-card transition-all duration-300 hover:shadow-lg hover:-translate-y-1 group border-none shadow-sm")}
       >
         <CardHeader>
-          <CardTitle className="text-base font-bold">{prompt.title}</CardTitle>
-          <CardDescription>Project: {prompt.project}</CardDescription>
+          <CardTitle className="text-lg font-semibold leading-tight">{prompt.title}</CardTitle>
+          <CardDescription className="flex items-center pt-1">
+            <Folder className="w-4 h-4 mr-2 text-muted-foreground"/> 
+            {prompt.project}
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-muted-foreground line-clamp-3">{prompt.snippet}</p>
+          <p className="text-sm text-muted-foreground line-clamp-4">{prompt.content}</p>
         </CardContent>
-        <CardFooter className="flex flex-col items-start gap-2">
-          <div className="flex flex-wrap gap-1">
+        <CardFooter className="flex flex-col items-start gap-3 pt-4">
+          <div className="flex flex-wrap gap-2">
               {prompt.tags.map((tag) => (
-                <Badge key={tag} variant="secondary" className="text-xs">{tag}</Badge>
+                <Badge key={tag} variant="secondary" className="font-normal">{tag}</Badge>
               ))}
-          </div>
-          <div className="flex justify-between w-full text-xs text-muted-foreground pt-2">
-              <span>{prompt.category}</span>
-              <span>v{prompt.version}</span>
           </div>
         </CardFooter>
       </Card>
