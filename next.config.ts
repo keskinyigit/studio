@@ -1,3 +1,4 @@
+
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
@@ -17,6 +18,10 @@ const nextConfig: NextConfig = {
         pathname: '/**',
       },
     ],
+  },
+  experimental: {
+    // This is required for the Next.js dev server to work in this environment
+    allowedDevOrigins: ["https://*.cluster-6vyo4gb53jczovun3dxslzjahs.cloudworkstations.dev"],
   },
 };
 
