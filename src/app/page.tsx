@@ -13,7 +13,7 @@ import { SortableContext, arrayMove, rectSortingStrategy } from '@dnd-kit/sortab
 import { Sidebar } from '@/components/sidebar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Folder, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Folder, ChevronLeft, ChevronRight, PlusCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { ThemeProvider } from 'next-themes';
 
@@ -344,8 +344,14 @@ export default function Home() {
             <Header onNewPrompt={handleNewPrompt} onSearchChange={setSearchQuery} />
             
             <main className="flex-1 p-6 md:p-8 flex flex-col">
-               <div className="flex justify-between items-center mb-8">
+               <div className="flex justify-between items-center mb-6">
                   <h1 className="text-2xl md:text-3xl font-bold font-sans text-foreground/90">{getHeading()}</h1>
+                  {activeView === 'Projects' && (
+                     <Button variant="outline" onClick={handleNewPrompt}>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        New Project
+                     </Button>
+                  )}
                </div>
                
                 <div className="flex-1">
