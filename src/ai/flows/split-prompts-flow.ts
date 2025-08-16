@@ -7,7 +7,8 @@
  * - SplitPromptsInput - The input type for the splitPrompts function.
  * - SplitPromptsOutput - The return type for the splitPrompts function.
  */
-import {ai} from '@/ai/genkit'; // Ensure Genkit is initialized
+import {ai} from '@/ai/genkit';
+import { googleAI } from '@genkit-ai/googleai';
 import {z} from 'zod';
 
 const SplitPromptsInputSchema = z.string().describe("A block of text containing one or more prompts that need to be separated.");
@@ -20,6 +21,7 @@ export type SplitPromptsOutput = z.infer<typeof SplitPromptsOutputSchema>;
 
 const prompt = ai.definePrompt({
   name: 'splitPromptsPrompt',
+  model: googleAI.model('gemini-1.5-flash'),
   input: {schema: SplitPromptsInputSchema},
   output: {schema: SplitPromptsOutputSchema},
   prompt: `You are an expert at parsing and separating text. A user will provide a block of text that contains one or more distinct "prompts". Your task is to intelligently split this text into an array of individual prompt strings.
