@@ -12,12 +12,12 @@ type HeaderProps = {
 
 export function Header({ onNewPrompt, onSearchChange }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-black/50 backdrop-blur-lg">
+    <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-lg">
         <div className="container flex h-20 items-center justify-end">
             <div className="flex items-center justify-end space-x-2">
                 <nav className="flex items-center gap-2">
                     <ThemeToggle />
-                    <Button onClick={onNewPrompt} variant="outline" className="rounded-full h-10 w-10 p-0 bg-transparent text-white border-white hover:bg-white hover:text-black transition-colors duration-300 ease-in-out">
+                    <Button onClick={onNewPrompt} variant="outline" className="rounded-full h-10 w-10 p-0">
                         <Plus className="h-5 w-5" />
                     </Button>
                 </nav>

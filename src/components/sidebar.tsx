@@ -38,8 +38,8 @@ function SidebarButton({
                     className={cn(
                       "w-full h-14 justify-center text-base rounded-lg px-6 relative group",
                       isActive
-                        ? "bg-white/10 text-white"
-                        : "text-white/50 hover:bg-white/10 hover:text-white"
+                        ? "bg-accent/20 text-accent-foreground"
+                        : "text-muted-foreground hover:bg-accent/10 hover:text-foreground"
                     )}
                 >
                     <div className="flex items-center">
@@ -47,7 +47,7 @@ function SidebarButton({
                     </div>
                 </Button>
             </TooltipTrigger>
-            <TooltipContent side="right" className="bg-black/80 border-white/10 text-white backdrop-blur-lg">
+            <TooltipContent side="right" className="bg-popover border-border text-popover-foreground backdrop-blur-lg">
                 <p>{label}</p>
             </TooltipContent>
         </Tooltip>
@@ -58,7 +58,7 @@ function SidebarButton({
 
 export function Sidebar({ activeView, onSelectView, isAutoTagging, onAutoTaggingChange }: SidebarProps) {
   return (
-    <div className="fixed top-0 left-0 h-full w-20 bg-black/50 border-r border-white/10 backdrop-blur-lg flex flex-col items-center p-3 gap-4 z-50">
+    <div className="fixed top-0 left-0 h-full w-20 bg-background/80 border-r border-border backdrop-blur-lg flex flex-col items-center p-3 gap-4 z-50">
       <a className="mb-4" href="/">
         <Logo className="h-12 w-12"/>
       </a>
@@ -93,9 +93,9 @@ export function Sidebar({ activeView, onSelectView, isAutoTagging, onAutoTagging
          <TooltipProvider>
            <Tooltip>
              <TooltipTrigger>
-                <Bot className="h-5 w-5 text-white/50" />
+                <Bot className="h-5 w-5 text-muted-foreground" />
              </TooltipTrigger>
-             <TooltipContent side="right" className="bg-black/80 border-white/10 text-white backdrop-blur-lg">
+             <TooltipContent side="right" className="bg-popover border-border text-popover-foreground backdrop-blur-lg">
                 <p>Toggle AI auto-tagging on paste</p>
              </TooltipContent>
            </Tooltip>
