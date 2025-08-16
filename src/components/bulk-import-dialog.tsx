@@ -15,7 +15,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from './ui/separator';
-import { splitPrompts } from '@/ai/flows/split-prompts-flow';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
@@ -33,23 +32,22 @@ export function BulkImportDialog({ isOpen, setIsOpen, onSave }: BulkImportDialog
 
   const handleSplit = async () => {
     setIsSplitting(true);
-    setParsedPrompts([]);
-    try {
-      const result = await splitPrompts(text);
-      if (result && result.prompts) {
-        setParsedPrompts(result.prompts);
-      } else {
-        throw new Error("Failed to get a valid response from the AI.");
-      }
-    } catch (error) {
-      console.error("Error splitting prompts:", error);
-      toast({
-        variant: "destructive",
-        title: "Splitting Failed",
-        description: "Could not split the prompts. Please check your input and try again.",
-      });
-    } finally {
-      setIsSplitting(false);
+    // Simulate a short delay to provide user feedback
+    await new Promise(res => setTimeout(res, 500));
+    
+    const prompts = text
+      .split(/\n\s*\n/) // Split by one or more blank lines
+      .map(p => p.trim())
+      .filter(p => p.length > 0);
+
+    setParsedPrompts(prompts);
+    setIsSplitting(false);
+    if (prompts.length === 0 && text.trim().length > 0) {
+        toast({
+            variant: "destructive",
+            title: "Splitting Failed",
+            description: "No prompts were found. Try separating them with a blank line.",
+        });
     }
   };
 
@@ -71,7 +69,7 @@ export function BulkImportDialog({ isOpen, setIsOpen, onSave }: BulkImportDialog
         <DialogHeader>
           <DialogTitle>Bulk Import Prompts</DialogTitle>
           <DialogDescription>
-            Paste your text below. The AI will intelligently split the text into individual prompts.
+            Paste your text below. Prompts should be separated by a blank line.
           </DialogDescription>
         </DialogHeader>
         
@@ -96,7 +94,7 @@ export function BulkImportDialog({ isOpen, setIsOpen, onSave }: BulkImportDialog
                          <div className="flex items-center justify-center h-full">
                             <p className="text-sm text-muted-foreground flex items-center gap-2">
                                 <Loader2 className="h-4 w-4 animate-spin" />
-                                AI is working its magic...
+                                Splitting...
                             </p>
                         </div>
                     ) : parsedPrompts.length > 0 ? (
