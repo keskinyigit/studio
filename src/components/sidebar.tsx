@@ -36,8 +36,10 @@ function SidebarButton({
                     variant="ghost"
                     onClick={onClick}
                     className={cn(
-                    "w-full h-16 justify-center text-base rounded-none px-6 relative group",
-                    isActive ? "bg-background text-primary" : "text-muted-foreground/80 hover:bg-background hover:text-primary"
+                      "w-full h-16 justify-center text-base rounded-none px-6 relative group",
+                      isActive
+                        ? "bg-background text-foreground"
+                        : "text-white/80 hover:bg-white/10 hover:text-white"
                     )}
                 >
                     <div className="flex items-center">
@@ -56,7 +58,7 @@ function SidebarButton({
 
 export function Sidebar({ activeView, onSelectView, isAutoTagging, onAutoTaggingChange }: SidebarProps) {
   return (
-    <div className="fixed top-0 left-0 h-full w-24 bg-card flex flex-col items-center py-6 z-50">
+    <div className="fixed top-0 left-0 h-full w-24 bg-[hsl(var(--sidebar))] flex flex-col items-center py-6 z-50">
       <a className="mb-8 px-4" href="/">
         <Logo />
       </a>
@@ -91,7 +93,7 @@ export function Sidebar({ activeView, onSelectView, isAutoTagging, onAutoTagging
          <TooltipProvider>
            <Tooltip>
              <TooltipTrigger>
-                <Bot className="h-6 w-6 text-muted-foreground/80" />
+                <Bot className="h-6 w-6 text-white/80" />
              </TooltipTrigger>
              <TooltipContent side="right">
                 <p>Toggle AI auto-tagging on paste</p>
