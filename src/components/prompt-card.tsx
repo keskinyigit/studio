@@ -35,19 +35,19 @@ export function PromptCard({ prompt, onEdit }: PromptCardProps) {
         className={cn("cursor-pointer bg-card transition-all duration-300 hover:shadow-lg hover:-translate-y-1 group border-none shadow-sm")}
       >
         <CardHeader>
-          <CardTitle className="text-lg font-semibold leading-tight">{prompt.title}</CardTitle>
-          <CardDescription className="flex items-center pt-1">
+          <CardTitle className="text-lg font-bold leading-tight font-sans">{prompt.title}</CardTitle>
+          <CardDescription className="flex items-center pt-1 font-mono">
             <Folder className="w-4 h-4 mr-2 text-muted-foreground"/> 
             {prompt.project}
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-muted-foreground line-clamp-4">{prompt.content}</p>
+          <p className="text-sm text-muted-foreground line-clamp-4 font-sans">{prompt.content}</p>
         </CardContent>
         <CardFooter className="flex flex-col items-start gap-3 pt-4">
           <div className="flex flex-wrap gap-2">
               {prompt.tags.map((tag) => (
-                <Badge key={tag} variant="secondary" className="font-normal">{tag}</Badge>
+                <Badge key={tag} variant="secondary" className="font-mono font-normal">{tag}</Badge>
               ))}
           </div>
         </CardFooter>
