@@ -17,4 +17,5 @@ export const ai = genkit({
       apiKey: process.env.GEMINI_API_KEY,
     }),
   ],
+  devCommand: 'next dev --turbopack -p 9002',
 });
