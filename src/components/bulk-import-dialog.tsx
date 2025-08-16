@@ -28,7 +28,7 @@ export function BulkImportDialog({ isOpen, setIsOpen, onSave }: BulkImportDialog
 
   const handleParse = () => {
     // Split by two or more newlines (i.e., one or more blank lines)
-    const prompts = text.split(/\n\s*\n/).filter(p => p.trim() !== '');
+    const prompts = text.split(/\n{2,}/).filter(p => p.trim() !== '');
     setParsedPrompts(prompts);
   };
 
@@ -64,7 +64,7 @@ export function BulkImportDialog({ isOpen, setIsOpen, onSave }: BulkImportDialog
                     onChange={(e) => setText(e.target.value)}
                 />
                  <Button onClick={handleParse} disabled={!text.trim()}>
-                    Parse Prompts
+                    Split Prompts
                 </Button>
             </div>
             <div className="flex flex-col gap-4">
@@ -81,7 +81,7 @@ export function BulkImportDialog({ isOpen, setIsOpen, onSave }: BulkImportDialog
                         </div>
                     ) : (
                         <div className="flex items-center justify-center h-full">
-                            <p className="text-sm text-muted-foreground">Prompts will be shown here after parsing.</p>
+                            <p className="text-sm text-muted-foreground">Prompts will be shown here after splitting.</p>
                         </div>
                     )}
                 </ScrollArea>
