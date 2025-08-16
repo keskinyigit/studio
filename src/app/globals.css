@@ -8,11 +8,11 @@
     --background: 0 0% 0%; /* Black */
     --foreground: 0 0% 100%; /* White */
 
-    --card: 0 0% 0%; /* Black */
-    --card-foreground: 0 0% 100%; /* White */
+    --card: 0 0% 4%;
+    --card-foreground: 0 0% 98%;
 
-    --popover: 0 0% 0%;
-    --popover-foreground: 0 0% 100%;
+    --popover: 0 0% 4%;
+    --popover-foreground: 0 0% 98%;
 
     --primary: 0 0% 100%; /* White */
     --primary-foreground: 0 0% 0%; /* Black */
@@ -29,24 +29,24 @@
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 0 0% 10%; /* #1A1A1A */
-    --input: 0 0% 10%;
+    --border: 0 0% 15%; /* #262626 */
+    --input: 0 0% 15%;
     --ring: 0 0% 100%; /* White */
 
-    --radius: 0.5rem; /* 8px */
+    --radius: 0.75rem; /* 12px */
 
-    --sidebar: 0 0% 4%; /* Slightly off-black */
+    --sidebar: 0 0% 8%; /* Slightly off-black */
   }
 
   .dark {
     --background: 0 0% 0%; /* Black */
     --foreground: 0 0% 100%; /* White */
 
-    --card: 0 0% 0%; /* Black */
-    --card-foreground: 0 0% 100%; /* White */
+    --card: 0 0% 4%;
+    --card-foreground: 0 0% 98%;
 
-    --popover: 0 0% 0%;
-    --popover-foreground: 0 0% 100%;
+    --popover: 0 0% 4%;
+    --popover-foreground: 0 0% 98%;
 
     --primary: 0 0% 100%; /* White */
     --primary-foreground: 0 0% 0%; /* Black */
@@ -63,13 +63,13 @@
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
     
-    --border: 0 0% 10%; /* #1A1A1A */
-    --input: 0 0% 10%;
+    --border: 0 0% 15%; /* #262626 */
+    --input: 0 0% 15%;
     --ring: 0 0% 100%; /* White */
 
-    --radius: 0.5rem; /* 8px */
+    --radius: 0.75rem; /* 12px */
 
-     --sidebar: 0 0% 4%; /* Slightly off-black */
+     --sidebar: 0 0% 8%; /* Slightly off-black */
   }
 }
 

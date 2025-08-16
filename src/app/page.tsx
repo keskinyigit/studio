@@ -279,7 +279,7 @@ export default function Home() {
       onDragEnd={handleDragEnd}
       collisionDetection={closestCenter}
     >
-      <div className="flex min-h-screen bg-background text-foreground">
+      <div className="flex min-h-screen bg-black text-white">
         <Sidebar 
           activeView={activeView}
           onSelectView={handleSelectView}
@@ -290,7 +290,7 @@ export default function Home() {
           <Header onNewPrompt={handleNewPrompt} onSearchChange={setSearchQuery} />
           
           <main className="flex-1 p-6 md:p-8">
-             <h1 className="text-2xl md:text-3xl font-bold font-sans mb-8">{getHeading()}</h1>
+             <h1 className="text-2xl md:text-3xl font-bold font-sans mb-8 text-white/90">{getHeading()}</h1>
              
               {activeView === 'Projects' ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
@@ -298,16 +298,16 @@ export default function Home() {
                      <Card
                       key={project}
                       onClick={() => setActiveView(project)}
-                      className="cursor-pointer transition-all duration-300 group flex flex-col h-full"
+                      className="cursor-pointer transition-all duration-300 group flex flex-col h-full bg-black/80 border border-white/10 shadow-lg hover:shadow-primary/20"
                     >
                       <CardHeader>
-                          <CardTitle className="flex items-center gap-3 text-lg font-bold leading-tight font-sans">
-                            <Folder className="w-6 h-6 text-primary"/> 
+                          <CardTitle className="flex items-center gap-3 text-lg font-bold leading-tight font-sans text-white/90">
+                            <Folder className="w-6 h-6 text-white/80"/> 
                             {project}
                           </CardTitle>
                       </CardHeader>
                       <CardContent>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-sm text-white/60">
                           {prompts.filter(p => p.project === project).length} prompts
                         </p>
                       </CardContent>
