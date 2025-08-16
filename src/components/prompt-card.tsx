@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Folder, Move, Copy, Star, Edit, Bot } from 'lucide-react';
+import { Folder, Move, Copy, Star, Edit, Bot, Braces } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,9 +24,10 @@ type PromptCardProps = {
   onMove: (promptId: string, newProject: string) => void;
   onCopy: () => void;
   onToggleFavorite: () => void;
+  onCopyJson: () => void;
 };
 
-export function PromptCard({ prompt, projects, onEdit, onMove, onCopy, onToggleFavorite }: PromptCardProps) {
+export function PromptCard({ prompt, projects, onEdit, onMove, onCopy, onToggleFavorite, onCopyJson }: PromptCardProps) {
   const {
     attributes,
     listeners,
@@ -96,6 +97,14 @@ export function PromptCard({ prompt, projects, onEdit, onMove, onCopy, onToggleF
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent><p>Copy</p></TooltipContent>
+              </Tooltip>
+               <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg" onClick={(e) => handleButtonClick(e, onCopyJson)}>
+                      <Braces className="h-3.5 w-3.5 text-muted-foreground" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent><p>Copy as JSON</p></TooltipContent>
               </Tooltip>
               <Tooltip>
                   <TooltipTrigger asChild>

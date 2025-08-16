@@ -60,12 +60,14 @@ export default function Home() {
 
   useEffect(() => {
     setIsClient(true);
+    // Clear localStorage for a clean start on this version of the app
+    // In a real-world scenario, you might use a versioning system for migrations
+    localStorage.removeItem('prompts');
     setPrompts(initialPrompts);
   }, []);
 
   useEffect(() => {
-    // If you decide to re-enable local storage persistence, you would do it here.
-    // For example: localStorage.setItem('prompts', JSON.stringify(prompts));
+    // This effect now does nothing, preventing re-hydration with old data.
   }, [prompts]);
   
   useEffect(() => {
@@ -180,6 +182,21 @@ export default function Home() {
     });
   };
 
+  const handleCopyJson = (prompt: Prompt) => {
+    const jsonString = JSON.stringify(prompt, (key, value) => {
+      if (key === 'createdAt' || key === 'updatedAt') {
+        return new Date(value).toISOString();
+      }
+      return value;
+    }, 2);
+    navigator.clipboard.writeText(jsonString);
+    toast({
+      title: "JSON Copied!",
+      description: "The prompt's JSON representation is now in your clipboard.",
+    });
+  };
+
+
   const handleToggleFavorite = (promptId: string) => {
     setPrompts(prompts.map(p => p.id === promptId ? { ...p, isFavorite: !p.isFavorite } : p));
   };
@@ -216,20 +233,20 @@ export default function Home() {
     return [...intermediatePrompts].sort((a, b) => {
         switch (sortOption) {
             case 'createdAt':
-                return b.createdAt.getTime() - a.createdAt.getTime();
+                return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
             case 'updatedAt':
-                return b.updatedAt.getTime() - a.updatedAt.getTime();
+                return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
             case 'category':
                 return a.category.localeCompare(b.category);
             default:
-                return b.updatedAt.getTime() - a.updatedAt.getTime();
+                return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
         }
     });
   }, [prompts, searchQuery, activeView, projects, sortOption]);
   
   const paginatedPrompts = useMemo(() => {
     const startIndex = (currentPage - 1) * PROMPTS_PER_PAGE;
-    return filteredAndSortedPrompts.slice(startIndex, startIndex + PROMPTS_PER_PAGE);
+    return filteredAndSortedPrompts.slice(startIndex, startIndex, PROMPTS_PER_PAGE);
   }, [filteredAndSortedPrompts, currentPage]);
 
   const totalPages = Math.ceil(filteredAndSortedPrompts.length / PROMPTS_PER_PAGE);
@@ -382,6 +399,7 @@ export default function Home() {
                               onMove={handleMovePrompt}
                               onCopy={() => handleCopyPrompt(prompt.content)}
                               onToggleFavorite={() => handleToggleFavorite(prompt.id)}
+                              onCopyJson={() => handleCopyJson(prompt)}
                             />
                           </div>
                         ))}
@@ -428,4 +446,3 @@ export default function Home() {
     </ThemeProvider>
   );
 }
-
