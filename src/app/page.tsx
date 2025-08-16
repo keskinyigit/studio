@@ -8,7 +8,7 @@ import { Header } from '@/components/header';
 import { PromptCard } from '@/components/prompt-card';
 import { PromptDialog } from '@/components/prompt-dialog';
 import { ClipboardIndicator } from '@/components/clipboard-indicator';
-import { DndContext, closestCenter, type DragEndEvent, useDroppable } from '@dnd-kit/core';
+import { DndContext, closestCenter, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, arrayMove, rectSortingStrategy } from '@dnd-kit/sortable';
 import { Sidebar } from '@/components/sidebar';
 
@@ -21,6 +21,7 @@ const initialPrompts: Prompt[] = [
     tags: ['creative writing', 'sci-fi', 'ideas'],
     category: 'Writing',
     project: 'Novel In-Progress',
+    version: '1.0',
   },
   {
     id: '2',
@@ -30,6 +31,7 @@ const initialPrompts: Prompt[] = [
     tags: ['marketing', 'copywriting', 'product'],
     category: 'Business',
     project: 'AudioLaunch Q4',
+    version: '1.0',
   },
   {
     id: '3',
@@ -39,6 +41,7 @@ const initialPrompts: Prompt[] = [
     tags: ['translation', 'french', 'email'],
     category: 'Communication',
     project: 'Internationalization',
+    version: '1.0',
   },
   {
     id: '4',
@@ -48,6 +51,7 @@ const initialPrompts: Prompt[] = [
     tags: ['python', 'coding', 'web scraping'],
     category: 'Development',
     project: 'Data Analysis Tool',
+    version: '1.0',
   },
     {
     id: '5',
@@ -57,6 +61,7 @@ const initialPrompts: Prompt[] = [
     tags: ['cooking', 'vegan', 'recipe'],
     category: 'Lifestyle',
     project: 'Personal',
+    version: '1.0',
   },
   {
     id: '6',
@@ -66,6 +71,7 @@ const initialPrompts: Prompt[] = [
     tags: ['summarization', 'research', 'academic'],
     category: 'Education',
     project: 'Thesis Prep',
+    version: '1.0',
   },
 ];
 
@@ -76,7 +82,6 @@ export default function Home() {
   const [editingPrompt, setEditingPrompt] = useState<Prompt | null>(null);
   const [showClipboardIndicator, setShowClipboardIndicator] = useState(false);
   const [activeProject, setActiveProject] = useState<string | null>('All');
-  const [isDragging, setIsDragging] = useState(false);
 
   useEffect(() => {
     setPrompts(initialPrompts);
@@ -154,14 +159,6 @@ export default function Home() {
       newPrompts = [newPrompt, ...prompts];
     }
     setPrompts(newPrompts);
-    
-    // Check if a new project was created and add it to the sidebar
-    const projectExists = projects.includes(promptToSave.project);
-    if (!projectExists) {
-        const projectSet = new Set(newPrompts.map(p => p.project));
-        // This won't directly update the sidebar, but ensures new projects are captured
-    }
-
     setIsDialogOpen(false);
   };
 
@@ -187,30 +184,11 @@ export default function Home() {
     );
   }, [prompts, searchQuery, activeProject]);
 
-  function handleDragStart() {
-    setIsDragging(true);
-  }
-
   function handleDragEnd(event: DragEndEvent) {
-    setIsDragging(false);
     const {active, over} = event;
 
     if (!over) return;
     
-    // Handle dropping onto a folder
-    if (over.id.toString().startsWith('folder-')) {
-      const folderName = over.id.toString().replace('folder-', '');
-      if (folderName === 'All') return;
-
-      setPrompts(items => items.map(item => {
-        if (item.id === active.id) {
-          return { ...item, project: folderName };
-        }
-        return item;
-      }));
-      return;
-    }
-
     // Handle reordering within the list
     if (active.id !== over.id) {
       setPrompts((items) => {
@@ -222,9 +200,17 @@ export default function Home() {
     }
   }
 
+  const handleMovePrompt = (promptId: string, newProject: string) => {
+    setPrompts(items => items.map(item => {
+      if (item.id === promptId) {
+        return { ...item, project: newProject };
+      }
+      return item;
+    }));
+  };
+
   return (
     <DndContext
-      onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
       collisionDetection={closestCenter}
     >
@@ -233,7 +219,6 @@ export default function Home() {
           projects={projects}
           activeProject={activeProject || 'All'}
           onSelectProject={setActiveProject}
-          isDragging={isDragging}
         />
         <div className="flex-1 flex flex-col">
           <Header onNewPrompt={handleNewPrompt} onSearchChange={setSearchQuery} />
@@ -243,7 +228,13 @@ export default function Home() {
               <SortableContext items={filteredPrompts} strategy={rectSortingStrategy}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
                   {filteredPrompts.map((prompt) => (
-                    <PromptCard key={prompt.id} prompt={prompt} onEdit={() => handleEditPrompt(prompt)} />
+                    <PromptCard 
+                      key={prompt.id} 
+                      prompt={prompt}
+                      projects={projects}
+                      onEdit={() => handleEditPrompt(prompt)} 
+                      onMove={handleMovePrompt}
+                    />
                   ))}
                 </div>
               </SortableContext>

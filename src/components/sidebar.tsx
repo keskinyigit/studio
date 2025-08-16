@@ -5,31 +5,22 @@ import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { BrainCircuit, FolderKanban, LifeBuoy, Settings } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { useDroppable } from "@dnd-kit/core";
 
 interface SidebarProps {
   projects: string[];
   activeProject: string;
   onSelectProject: (project: string | null) => void;
-  isDragging: boolean;
 }
 
-function Folder({ project, activeProject, onSelectProject, isDragging }: { project: string; activeProject: string; onSelectProject: (project: string | null) => void, isDragging: boolean }) {
-  const { isOver, setNodeRef } = useDroppable({
-    id: `folder-${project}`,
-  });
-
+function Folder({ project, activeProject, onSelectProject }: { project: string; activeProject: string; onSelectProject: (project: string | null) => void }) {
   const isActive = activeProject === project;
 
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <div
-          ref={setNodeRef}
           className={cn(
-            "relative w-14 h-14",
-            isDragging && "transition-transform duration-200 scale-110",
-            (isOver && isDragging) && "bg-primary/20 rounded-lg"
+            "relative w-14 h-14"
           )}
         >
           <Button
@@ -49,7 +40,7 @@ function Folder({ project, activeProject, onSelectProject, isDragging }: { proje
 }
 
 
-export function Sidebar({ projects, activeProject, onSelectProject, isDragging }: SidebarProps) {
+export function Sidebar({ projects, activeProject, onSelectProject }: SidebarProps) {
   return (
     <TooltipProvider>
       <div className="hidden md:flex flex-col w-24 border-r bg-background/50 p-6">
@@ -63,7 +54,6 @@ export function Sidebar({ projects, activeProject, onSelectProject, isDragging }
                 project={project}
                 activeProject={activeProject}
                 onSelectProject={onSelectProject}
-                isDragging={isDragging}
               />
           ))}
         </div>
