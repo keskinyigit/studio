@@ -11,4 +11,5 @@ export type Prompt = {
   isFavorite: boolean;
   createdAt: Date;
   updatedAt: Date;
+  usedWith?: string;
 };

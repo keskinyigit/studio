@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Folder, Move, Copy, Star, Edit } from 'lucide-react';
+import { Folder, Move, Copy, Star, Edit, Bot } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,7 +37,7 @@ export function PromptCard({ prompt, projects, onEdit, onMove, onCopy, onToggleF
 
   const style = {
     transform: CSS.Transform.toString(transform),
-    transition: 'transform 300ms ease-in-out',
+    transition,
   };
 
   const handleButtonClick = (e: React.MouseEvent, action: () => void) => {
@@ -65,13 +65,19 @@ export function PromptCard({ prompt, projects, onEdit, onMove, onCopy, onToggleF
             </CardDescription>
         </CardHeader>
         <CardContent className="flex-grow py-2">
-          <p className="text-xs text-muted-foreground line-clamp-2 font-sans">{prompt.content}</p>
+          <p className="text-xs text-muted-foreground line-clamp-3 font-sans">{prompt.content}</p>
         </CardContent>
         <CardFooter className="flex flex-col items-start gap-2.5 p-3">
           <div className="flex flex-wrap gap-1.5">
               {prompt.tags.slice(0, 2).map((tag) => (
                 <Badge key={tag} variant="secondary" className="font-normal text-xs rounded-md">{tag}</Badge>
               ))}
+              {prompt.usedWith && (
+                 <Badge variant="outline" className="font-normal text-xs rounded-md flex items-center gap-1">
+                    <Bot size={12} />
+                    {prompt.usedWith}
+                  </Badge>
+              )}
           </div>
           <div className="w-full flex justify-end items-center gap-0.5">
             <TooltipProvider delayDuration={100}>

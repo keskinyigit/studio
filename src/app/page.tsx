@@ -9,13 +9,14 @@ import { PromptCard } from '@/components/prompt-card';
 import { PromptDialog } from '@/components/prompt-dialog';
 import { ClipboardIndicator } from '@/components/clipboard-indicator';
 import { DndContext, closestCenter, type DragEndEvent } from '@dnd-kit/core';
-import { SortableContext, arrayMove, rectSortingStrategy } from '@dnd-kit/sortable';
+import { SortableContext, arrayMove } from '@dnd-kit/sortable';
 import { Sidebar } from '@/components/sidebar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Folder, ChevronLeft, ChevronRight, PlusCircle, ArrowUpDown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { ThemeProvider } from 'next-themes';
+import Masonry from 'react-masonry-css';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -36,6 +37,7 @@ const initialPrompts: Prompt[] = [
     isFavorite: false,
     createdAt: new Date('2023-10-26T10:00:00Z'),
     updatedAt: new Date('2023-10-26T10:00:00Z'),
+    usedWith: 'ChatGPT',
   },
   {
     id: '2',
@@ -49,6 +51,7 @@ const initialPrompts: Prompt[] = [
     isFavorite: true,
     createdAt: new Date('2023-10-25T14:30:00Z'),
     updatedAt: new Date('2023-10-27T11:00:00Z'),
+    usedWith: 'Gemini',
   },
   {
     id: '3',
@@ -75,6 +78,7 @@ const initialPrompts: Prompt[] = [
     isFavorite: false,
     createdAt: new Date('2023-11-01T11:20:00Z'),
     updatedAt: new Date('2023-11-01T11:20:00Z'),
+    usedWith: 'Claude',
   },
     {
     id: '5',
@@ -392,6 +396,15 @@ export default function Home() {
     }
   };
 
+  const breakpointColumnsObj = {
+    default: 4,
+    1536: 4, // 2xl
+    1280: 3, // xl
+    1024: 2, // lg
+    768: 2, // md
+    640: 1, // sm
+  };
+
 
   return (
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
@@ -466,20 +479,25 @@ export default function Home() {
                       ))}
                     </div>
                   ) : (
-                    <SortableContext items={paginatedPrompts} strategy={rectSortingStrategy}>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <SortableContext items={paginatedPrompts.map(p => p.id)} strategy={arrayMove}>
+                       <Masonry
+                          breakpointCols={breakpointColumnsObj}
+                          className="flex w-auto -ml-6"
+                          columnClassName="pl-6 bg-clip-padding"
+                        >
                         {paginatedPrompts.map((prompt) => (
-                          <PromptCard 
-                            key={prompt.id} 
-                            prompt={prompt}
-                            projects={projects}
-                            onEdit={() => handleEditPrompt(prompt)} 
-                            onMove={handleMovePrompt}
-                            onCopy={() => handleCopyPrompt(prompt.content)}
-                            onToggleFavorite={() => handleToggleFavorite(prompt.id)}
-                          />
+                          <div key={prompt.id} className="mb-6">
+                            <PromptCard 
+                              prompt={prompt}
+                              projects={projects}
+                              onEdit={() => handleEditPrompt(prompt)} 
+                              onMove={handleMovePrompt}
+                              onCopy={() => handleCopyPrompt(prompt.content)}
+                              onToggleFavorite={() => handleToggleFavorite(prompt.id)}
+                            />
+                          </div>
                         ))}
-                      </div>
+                      </Masonry>
                     </SortableContext>
                   )}
                 </div>
