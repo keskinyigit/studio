@@ -3,7 +3,6 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import type { Prompt } from '@/lib/types';
-import { aiTagging } from '@/ai/flows/ai-tagging';
 import { Header } from '@/components/header';
 import { PromptCard } from '@/components/prompt-card';
 import { PromptDialog } from '@/components/prompt-dialog';
@@ -46,19 +45,13 @@ type SortOption = 'createdAt' | 'updatedAt' | 'category';
 
 
 export default function Home() {
-  const [prompts, setPrompts] = useState<Prompt[]>(() => {
-    // Clear old data on initial load
-    if (typeof window !== 'undefined') {
-        localStorage.removeItem('prompts');
-    }
-    return initialPrompts;
-  });
+  const [prompts, setPrompts] = useState<Prompt[]>(initialPrompts);
   const [searchQuery, setSearchQuery] = useState('');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingPrompt, setEditingPrompt] = useState<Prompt | null>(null);
   const [showClipboardIndicator, setShowClipboardIndicator] = useState(false);
   const [activeView, setActiveView] = useState<string>('All Prompts');
-  const [isAutoTagging, setIsAutoTagging] = useState(true);
+  const [isAutoTagging, setIsAutoTagging] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [sortOption, setSortOption] = useState<SortOption>('updatedAt');
   const [isClient, setIsClient] = useState(false);
@@ -73,62 +66,6 @@ export default function Home() {
     setCurrentPage(1);
   }, [activeView, searchQuery, sortOption]);
 
-
-  useEffect(() => {
-    const handlePaste = async (event: ClipboardEvent) => {
-      if (!isAutoTagging) return;
-
-      const text = event.clipboardData?.getData('text');
-      if (text && text.trim().length > 10) {
-        
-        setShowClipboardIndicator(true);
-        const indicatorTimeout = setTimeout(() => setShowClipboardIndicator(false), 3000);
-
-        try {
-          const { suggestedTags, suggestedCategories } = await aiTagging({ promptText: text });
-          
-          const newPrompt: Prompt = {
-            id: `prompt_${Date.now()}`,
-            title: text.substring(0, 40) + '...',
-            content: text,
-            snippet: text.substring(0, 100) + '...',
-            tags: suggestedTags.slice(0, 3),
-            category: suggestedCategories[0] || 'Uncategorized',
-            project: 'Clipboard Import',
-            version: '1.0',
-            isFavorite: false,
-            createdAt: new Date(),
-            updatedAt: new Date(),
-          };
-          
-          setPrompts(prev => [newPrompt, ...prev]);
-        } catch (error) {
-          console.error("AI tagging failed:", error);
-          const newPrompt: Prompt = {
-            id: `prompt_${Date.now()}`,
-            title: text.substring(0, 40) + '...',
-            content: text,
-            snippet: text.substring(0, 100) + '...',
-            tags: [],
-            category: 'Uncategorized',
-            project: 'Clipboard Import',
-            version: '1.0',
-            isFavorite: false,
-            createdAt: new Date(),
-            updatedAt: new Date(),
-          };
-          setPrompts(prev => [newPrompt, ...prev]);
-        }
-        
-        return () => clearTimeout(indicatorTimeout);
-      }
-    };
-
-    window.addEventListener('paste', handlePaste);
-    return () => {
-      window.removeEventListener('paste', handlePaste);
-    };
-  }, [isAutoTagging]);
 
   const handleNewPrompt = () => {
     setEditingPrompt(null);

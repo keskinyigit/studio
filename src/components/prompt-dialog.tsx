@@ -5,9 +5,6 @@ import { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { improvePrompt } from '@/ai/flows/improve-prompt';
-import { aiTagging } from '@/ai/flows/ai-tagging';
-import { generateVariations } from '@/ai/flows/generate-variations';
 import type { Prompt } from '@/lib/types';
 
 import { Button } from '@/components/ui/button';
@@ -60,11 +57,6 @@ type PromptDialogProps = {
 };
 
 export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: PromptDialogProps) {
-  const [isImproving, setIsImproving] = useState(false);
-  const [isTagging, setIsTagging] = useState(false);
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [variations, setVariations] = useState<{title: string, content: string}[] | null>(null);
-  const [outputJson, setOutputJson] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<PromptFormValues>({
@@ -114,89 +106,7 @@ export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: Pr
         usedWithOther: '',
       });
     }
-    setVariations(null);
   }, [prompt, form]);
-
-  const handleImprovePrompt = async () => {
-    const content = form.getValues('content');
-    if (content.length < 10) {
-        toast({
-            title: "Content too short",
-            description: "Please provide more content to improve.",
-            variant: "destructive",
-        });
-        return;
-    }
-    setIsImproving(true);
-    try {
-      const result = await improvePrompt({ promptText: content });
-      form.setValue('content', result.improvedPrompt, { shouldValidate: true });
-      toast({
-        title: "Prompt Improved!",
-        description: "The AI has enhanced your prompt content.",
-      });
-    } catch (error) {
-      console.error('Failed to improve prompt:', error);
-      toast({
-        title: "Error",
-        description: "Could not improve prompt. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsImproving(false);
-    }
-  };
-
-  const handleAiTagging = async () => {
-    const content = form.getValues('content');
-    if (content.length < 10) {
-        toast({
-            title: "Content too short",
-            description: "Please provide more content for tagging.",
-            variant: "destructive",
-        });
-        return;
-    }
-    setIsTagging(true);
-    try {
-      const result = await aiTagging({ promptText: content });
-      form.setValue('category', result.suggestedCategories[0] || form.getValues('category'), { shouldValidate: true });
-      form.setValue('tags', result.suggestedTags.join(', '), { shouldValidate: true });
-      toast({
-        title: "AI Suggestions Added!",
-        description: "Category and tags have been populated by AI.",
-      });
-    } catch (error) {
-      console.error('Failed to get AI tags:', error);
-       toast({
-        title: "Error",
-        description: "Could not get AI suggestions. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsTagging(false);
-    }
-  };
-
-  const handleGenerateVariations = async () => {
-    const content = form.getValues('content');
-    if (content.length < 10) {
-        toast({ title: "Content too short", description: "Please provide more content to generate variations.", variant: "destructive" });
-        return;
-    }
-    setIsGenerating(true);
-    setVariations(null);
-    try {
-      const result = await generateVariations({ promptText: content, outputAsJson: outputJson });
-      setVariations(result.variations);
-      toast({ title: "Variations Generated!", description: "AI has created new versions of your prompt." });
-    } catch (error) {
-      console.error('Failed to generate variations:', error);
-      toast({ title: "Error", description: "Could not generate variations. Please try again.", variant: "destructive" });
-    } finally {
-      setIsGenerating(false);
-    }
-  };
   
   const onSubmit = (data: PromptFormValues) => {
     const snippet = data.content.substring(0, 100) + (data.content.length > 100 ? '...' : '');
@@ -222,7 +132,7 @@ export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: Pr
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => { setIsOpen(open); if(!open) setVariations(null); }}>
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent className="sm:max-w-[625px] bg-card/60 border border-white/10 backdrop-blur-xl shadow-2xl">
         <DialogHeader>
           <DialogTitle>{prompt ? 'Edit Prompt' : 'Create New Prompt'}</DialogTitle>
@@ -258,49 +168,6 @@ export function PromptDialog({ isOpen, setIsOpen, prompt, onSave, onDelete }: Pr
                 </FormItem>
               )}
             />
-             <div className="flex flex-wrap gap-2">
-                <Button type="button" variant="outline" size="sm" onClick={handleImprovePrompt} disabled={isImproving}>
-                  {isImproving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
-                  Improve
-                </Button>
-                <Button type="button" variant="outline" size="sm" onClick={handleAiTagging} disabled={isTagging}>
-                  {isTagging ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-                  Suggest Tags
-                </Button>
-                 <Button type="button" variant="outline" size="sm" onClick={handleGenerateVariations} disabled={isGenerating}>
-                  {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Dices className="mr-2 h-4 w-4" />}
-                  Generate Variations
-                </Button>
-            </div>
-             {isGenerating && <div className="text-sm text-muted-foreground">Generating variations...</div>}
-             {variations && (
-                <div className="space-y-4 rounded-lg border bg-background/50 p-4">
-                  <Alert>
-                    <Sparkles className="h-4 w-4" />
-                    <AlertTitle>Prompt Variations</AlertTitle>
-                    <AlertDescription>
-                      Here are some AI-generated variations. You can copy their content or replace your current prompt.
-                    </AlertDescription>
-                  </Alert>
-                  {outputJson ? (
-                      <Textarea readOnly value={JSON.stringify(variations, null, 2)} className="min-h-[150px] bg-muted/50 text-xs" />
-                  ) : (
-                    variations.map((v, i) => (
-                      <div key={i} className="p-3 rounded-md bg-muted/30">
-                          <p className="font-semibold text-sm">{v.title}</p>
-                          <p className="text-xs text-muted-foreground pt-1">{v.content}</p>
-                           <Button type="button" size="sm" variant="link" onClick={() => form.setValue('content', v.content)}>Use this version</Button>
-                      </div>
-                    ))
-                  )}
-                   <div className="flex items-center space-x-2 pt-2">
-                      <Checkbox id="output-json" checked={outputJson} onCheckedChange={(checked) => setOutputJson(!!checked)} />
-                      <label htmlFor="output-json" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                          Output as JSON
-                      </label>
-                  </div>
-                </div>
-            )}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField control={form.control} name="project" render={({ field }) => (
                     <FormItem>
